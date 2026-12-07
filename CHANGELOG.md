@@ -6,6 +6,36 @@ your tiles and settings are kept.
 
 ## [Unreleased]
 
+## [3.13] - 2026-12-07
+### Added
+- **Home key turned off?** Android silently turns the *Home key → Orba* service off when Orba is force-stopped
+  (Settings › Apps, memory cleaners), when Orba sits on a USB drive that gets unplugged, or sometimes after an update.
+  Orba now notices it and offers once to turn it back on (*Turn it back on* / *Later* / *Don't ask again*).
+- **First-start assistant** (new installs only): language → theme → favourites → Home key. Updates from an older Orba skip it.
+- **Home key explanation screen** before the accessibility settings open: what the service sees, what it does with it,
+  what it never does, with *I agree* / *No thanks*. It can be shown again from Orba settings → *Home key* (shows on / off).
+- **Bring over settings** between the GitHub Orba (`fr.maison.accueil`) and the Google Play Orba (`com.orbatech.launcher`):
+  favourites, tile order, hidden apps, theme, language and the rest, copied on the TV itself (no file, no network).
+  The other Orba must be 3.13 or later. The Home key consent is never copied.
+- **Time** in Orba settings: automatic (follows the TV, 12- or 24-hour), 24-hour or 12-hour. The screensaver follows it.
+### Changed
+- Apps are read in the background and only when something changed: going back to Orba no longer stalls the remote.
+- The Wi-Fi / Ethernet icon updates as soon as Android reports a change (no more 10-second polling).
+- Breathing glows and highlights no longer create new gradients on every frame.
+- The app is declared **TV only** for Google Play (`leanback` required); the GitHub APK still installs anywhere.
+- `build.ps1 -Play` builds the Google Play bundle (`.aab`, package `com.orbatech.launcher`) with bundletool.
+### Fixed
+- Orba always installs in the TV's internal memory: on a USB drive (adopted storage), unplugging it stopped Orba and
+  turned the Home key service off.
+- The stock home screen could stay on screen when it came back within 4 seconds of the previous replacement (quickly
+  leaving an app): it is now checked again when that delay ends.
+- After an app update, its tile kept the old logo, and could fail to open if the app changed its start screen.
+- Apps installed on a USB stick (adopted storage) now appear as soon as the stick is mounted.
+- The **Sources** button is hidden on boxes without TV inputs (it only showed an error).
+- The Home key also replaces the Fire TV home screen automatically.
+- The screensaver screen can no longer be opened by other apps.
+- The service description now says it receives remote key presses but only reacts to Home.
+
 ## [3.12] - 2026-11-24
 ### Added
 - **5 languages**: Spanish, Italian and Arabic join English and French. Every text now lives in `res/values*/strings.xml`;
@@ -92,7 +122,8 @@ your tiles and settings are kept.
   animated waves), Wi-Fi and Settings icons, move and hide tiles, Home key shortcut through an accessibility
   service.
 
-[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.11.1...HEAD
+[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.13...HEAD
+[3.13]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.13
 [3.11.1]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.11.1
 [3.11]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.11
 [3.10]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.10

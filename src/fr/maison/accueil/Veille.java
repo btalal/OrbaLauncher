@@ -182,8 +182,7 @@ final class Veille {
             private final android.graphics.Rect cadre = new android.graphics.Rect();
             Anneau(Context c) {
                 super(c);
-                image = BitmapFactory.decodeResource(c.getResources(),
-                        c.getResources().getIdentifier("logo_anneau", "drawable", c.getPackageName()));
+                image = BitmapFactory.decodeResource(c.getResources(), R.drawable.logo_anneau);
             }
             @Override protected void onDraw(Canvas c) {
                 if (image == null) return;
@@ -197,11 +196,12 @@ final class Veille {
             private final Paint pHeure = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
             private final Paint pDate = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
             private final Paint pMarque = new Paint(Paint.ANTI_ALIAS_FLAG);
-            private final SimpleDateFormat fHeure = new SimpleDateFormat("HH:mm", Locale.getDefault());
+            private final SimpleDateFormat fHeure;
             private final SimpleDateFormat fDate;
 
             Texte(Context c) {
                 super(c);
+                fHeure = new SimpleDateFormat(Langue.formatHeure(c), Locale.getDefault());   // 12 / 24 h comme l'accueil
                 fDate = new SimpleDateFormat(c.getString(R.string.format_date), Locale.getDefault());
                 pHeure.setTypeface(police(c, "inter-200.ttf", Typeface.create("sans-serif-thin", Typeface.NORMAL)));
                 pHeure.setTextSize(sp(c, 72));

@@ -2,7 +2,7 @@
 <resources>
     <string name="service_nom">Touche Accueil → Orba</string>
     <string name="service_resume">Orba devient l\'écran d\'accueil. Appui long sur Accueil : accueil Google.</string>
-    <string name="service_description">Ce service fait d\'Orba l\'écran d\'accueil de la télé. Touche Accueil, appui court : Orba. Appui long : accueil Google TV. Quand l\'accueil Google s\'affiche tout seul (allumage, sortie d\'une appli), il est remplacé par Orba. Le service voit seulement la touche Accueil et le nom de l\'appli affichée. Il ne lit pas le contenu de l\'écran et n\'enregistre rien.</string>
+    <string name="service_description">Ce service fait d\'Orba l\'écran d\'accueil de la télé. Touche Accueil, appui court : Orba. Appui long : accueil Google TV. Quand l\'accueil Google s\'affiche tout seul (allumage, sortie d\'une appli), il est remplacé par Orba. Le service reçoit les touches de la télécommande mais ne réagit qu\'à la touche Accueil, et voit le nom de l\'appli affichée. Il ne lit pas le contenu de l\'écran et n\'enregistre rien.</string>
 
     <string name="code_langue" translatable="false">fr</string>
     <string name="paire">%1$s : %2$s</string>
@@ -69,4 +69,36 @@
     <string name="signal_1">faible</string>
     <string name="signal_2">moyen</string>
     <string name="signal_3">fort</string>
+
+    <string name="heure">Heure</string>
+    <string name="heure_24">24 h</string>
+    <string name="heure_12">12 h</string>
+
+    <string name="accueil_reglage">Touche Accueil</string>
+    <string name="etat_active">activée</string>
+    <string name="etat_inactive">désactivée</string>
+    <string name="accueil_titre">Ouvrir Orba avec la touche Accueil ?</string>
+    <string name="accueil_texte">Google TV ne permet pas de choisir un autre écran d\'accueil. Orba peut le faire grâce à son service d\'accessibilité « Touche Accueil → Orba ». Il est facultatif : sans lui, Orba s\'ouvre comme une appli normale.\n\n<b>Ce que le service voit :</b> les touches de la télécommande, qu\'Android lui transmet (il ignore toutes les touches sauf Accueil et n\'en garde aucune trace), et le nom de l\'appli affichée, pour reconnaître l\'écran d\'accueil d\'origine.\n\n<b>Ce qu\'il en fait :</b> il ouvre Orba à la place de l\'accueil d\'origine, à l\'allumage et quand vous appuyez sur Accueil. Un appui long sur Accueil ouvre l\'accueil d\'origine.\n\n<b>Ce qu\'il ne fait pas :</b> il ne lit pas le contenu de l\'écran, n\'enregistre rien et n\'envoie rien. Orba n\'a pas accès à Internet.\n\nVous pouvez le désactiver à tout moment dans Paramètres &gt; Système &gt; Accessibilité.</string>
+    <string name="accueil_accepter">J\'accepte, ouvrir les Paramètres</string>
+    <string name="accueil_refuser">Non merci</string>
+    <string name="accueil_chemin">Choisissez « Touche Accueil → Orba » dans la liste, puis activez-le.</string>
+
+    <string name="reprise_titre">Reprendre vos réglages ?</string>
+    <string name="reprise_texte">Une autre Orba est installée sur cette télé. Orba peut reprendre ses favoris, l\'ordre des tuiles, les applis masquées, le thème, la langue et les autres réglages. Tout se passe sur la télé : rien n\'est envoyé ailleurs.\n\nLa touche Accueil devra être réactivée pour cette Orba ; vous pourrez ensuite désinstaller l\'ancienne.</string>
+    <string name="reprise_oui">Reprendre mes réglages</string>
+    <string name="reprise_non">Commencer sans</string>
+    <string name="reprise_menu">Reprendre les réglages de l\'autre Orba</string>
+    <string name="msg_reprise_ok">Réglages repris</string>
+    <string name="msg_reprise_ancienne">Mettez d\'abord l\'autre Orba à jour (version 3.13 ou plus récente)</string>
+    <string name="msg_reprise_echec">Impossible de reprendre les réglages</string>
+
+    <string name="assistant_titre">%1$d/%2$d · %3$s</string>
+    <string name="assistant_continuer">Continuer</string>
+    <string name="assistant_favoris">Favoris (%1$d au maximum)</string>
+
+    <string name="alerte_service_titre">Touche Accueil coupée</string>
+    <string name="alerte_service_texte">Android a coupé le service « Touche Accueil → Orba ». Cela arrive quand Orba est arrêtée de force (Paramètres › Applis, nettoyeurs de mémoire), quand Orba est sur une clé USB débranchée, ou parfois après une mise à jour. Réactivez-le pour garder Orba comme écran d\'accueil.</string>
+    <string name="alerte_service_reactiver">Réactiver</string>
+    <string name="alerte_service_plus_tard">Plus tard</string>
+    <string name="alerte_service_jamais">Ne plus demander</string>
 </resources>

@@ -53,6 +53,18 @@ final class Langue {
     /** Nom d'appli glissé dans une phrase : « CANAL+ » ne doit pas devenir « +CANAL » en arabe. */
     static String nom(Context c, String s) { return rtl(c) ? BidiFormatter.getInstance(true).unicodeWrap(s) : s; }
 
+    /** Réglages Orba > Heure : 0 = comme la télé (12 ou 24 h), 1 = 24 h, 2 = 12 h. */
+    static int modeHeure(Context c) {
+        return Math.max(0, Math.min(2, c.getSharedPreferences("accueil", Context.MODE_PRIVATE).getInt("heure", 0)));
+    }
+
+    /** Format de l'heure affichée (« 7:42 » en 12 h, sans AM/PM comme l'accueil Google TV). */
+    static String formatHeure(Context c) {
+        int m = modeHeure(c);
+        boolean h24 = m == 0 ? android.text.format.DateFormat.is24HourFormat(c) : m == 1;
+        return h24 ? "HH:mm" : "h:mm";
+    }
+
     /** Première lettre en capitale (sans effet en arabe). */
     static String cap(String s) {
         return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.getDefault()) + s.substring(1);

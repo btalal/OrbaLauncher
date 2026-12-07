@@ -2,7 +2,7 @@
 <resources>
     <string name="service_nom">Home Key → Orba</string>
     <string name="service_resume">Makes Orba the home screen. Hold Home to open the original TV home.</string>
-    <string name="service_description">Makes Orba the TV\'s home screen. Short press on Home: Orba. Long press on Home: original Google TV / Android TV home. When the stock home screen appears on its own (at boot or after closing an app), Orba replaces it. This service only sees the Home key and the active package name; it never reads screen content and records nothing.</string>
+    <string name="service_description">Makes Orba the TV\'s home screen. Short press on Home: Orba. Long press on Home: original Google TV / Android TV home. When the stock home screen appears on its own (at boot or after closing an app), Orba replaces it. This service receives remote key presses but only reacts to the Home key, and sees the name of the app on screen; it never reads screen content and records nothing.</string>
 
     <!-- Langue réellement affichée (une langue non traduite retombe sur l'anglais) -->
     <string name="code_langue" translatable="false">en</string>
@@ -71,4 +71,36 @@
     <string name="signal_1">weak</string>
     <string name="signal_2">medium</string>
     <string name="signal_3">strong</string>
+
+    <string name="heure">Time</string>
+    <string name="heure_24">24-hour</string>
+    <string name="heure_12">12-hour</string>
+
+    <string name="accueil_reglage">Home key</string>
+    <string name="etat_active">on</string>
+    <string name="etat_inactive">off</string>
+    <string name="accueil_titre">Open Orba with the Home key?</string>
+    <string name="accueil_texte">Google TV doesn\'t let you choose another home screen. Orba can do it with its accessibility service \"Home Key → Orba\". It is optional: without it, Orba opens like a normal app.\n\n<b>What the service sees:</b> the remote control key presses that Android passes to it (it ignores every key except Home and keeps no record of them), and the name of the app on screen, to recognise the original home screen.\n\n<b>What it does with them:</b> it opens Orba instead of the original home screen, when the TV turns on and when you press Home. A long press on Home opens the original home screen.\n\n<b>What it does not do:</b> it does not read screen content, stores nothing and sends nothing. Orba has no Internet access.\n\nYou can turn it off at any time in Settings &gt; System &gt; Accessibility.</string>
+    <string name="accueil_accepter">I agree, open Settings</string>
+    <string name="accueil_refuser">No thanks</string>
+    <string name="accueil_chemin">Pick \"Home Key → Orba\" in the list, then turn it on.</string>
+
+    <string name="reprise_titre">Bring over your settings?</string>
+    <string name="reprise_texte">Another Orba is installed on this TV. Orba can bring over its favourites, tile order, hidden apps, theme, language and other settings. Everything happens on the TV: nothing is sent anywhere.\n\nThe Home key will need to be turned on again for this Orba; you can then uninstall the old one.</string>
+    <string name="reprise_oui">Bring over my settings</string>
+    <string name="reprise_non">Start fresh</string>
+    <string name="reprise_menu">Bring over settings from the other Orba</string>
+    <string name="msg_reprise_ok">Settings brought over</string>
+    <string name="msg_reprise_ancienne">Update the other Orba first (version 3.13 or later)</string>
+    <string name="msg_reprise_echec">Could not bring over the settings</string>
+
+    <string name="assistant_titre">%1$d/%2$d · %3$s</string>
+    <string name="assistant_continuer">Continue</string>
+    <string name="assistant_favoris">Favourites (up to %1$d)</string>
+
+    <string name="alerte_service_titre">Home key turned off</string>
+    <string name="alerte_service_texte">Android has turned off the \"Home key → Orba\" service. This happens when Orba is force-stopped (Settings › Apps, memory cleaners), when Orba is on a USB drive that gets unplugged, or sometimes after an update. Turn it back on to keep Orba as your home screen.</string>
+    <string name="alerte_service_reactiver">Turn it back on</string>
+    <string name="alerte_service_plus_tard">Later</string>
+    <string name="alerte_service_jamais">Don\'t ask again</string>
 </resources>

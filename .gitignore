@@ -11,3 +11,7 @@ build/
 apercu-*.png
 
 backup-*/
+
+# Paquets Google Play : jamais dans le dépôt
+*.aab
+*.apks

@@ -2,7 +2,7 @@
 <resources>
     <string name="service_nom">Tasto Home → Orba</string>
     <string name="service_resume">Orba diventa la schermata Home. Tieni premuto Home: Home originale.</string>
-    <string name="service_description">Questo servizio rende Orba la schermata Home della TV. Tasto Home, pressione breve: Orba. Pressione lunga: Home originale di Google TV / Android TV. Quando la Home originale compare da sola (all\'accensione o uscendo da un\'app), viene sostituita da Orba. Il servizio vede solo il tasto Home e il nome dell\'app sullo schermo. Non legge il contenuto dello schermo e non registra nulla.</string>
+    <string name="service_description">Questo servizio rende Orba la schermata Home della TV. Tasto Home, pressione breve: Orba. Pressione lunga: Home originale di Google TV / Android TV. Quando la Home originale compare da sola (all\'accensione o uscendo da un\'app), viene sostituita da Orba. Il servizio riceve i tasti del telecomando ma reagisce solo al tasto Home, e vede il nome dell\'app sullo schermo. Non legge il contenuto dello schermo e non registra nulla.</string>
 
     <string name="code_langue" translatable="false">it</string>
     <string name="paire">%1$s: %2$s</string>
@@ -70,4 +70,36 @@
     <string name="signal_1">debole</string>
     <string name="signal_2">medio</string>
     <string name="signal_3">forte</string>
+
+    <string name="heure">Ora</string>
+    <string name="heure_24">24 ore</string>
+    <string name="heure_12">12 ore</string>
+
+    <string name="accueil_reglage">Tasto Home</string>
+    <string name="etat_active">attivato</string>
+    <string name="etat_inactive">disattivato</string>
+    <string name="accueil_titre">Aprire Orba con il tasto Home?</string>
+    <string name="accueil_texte">Google TV non permette di scegliere un\'altra schermata Home. Orba può farlo con il suo servizio di accessibilità «Tasto Home → Orba». È facoltativo: senza di esso, Orba si apre come una normale app.\n\n<b>Cosa vede il servizio:</b> i tasti del telecomando che Android gli trasmette (ignora tutti i tasti tranne Home e non ne conserva traccia) e il nome dell\'app sullo schermo, per riconoscere la schermata Home originale.\n\n<b>Cosa ne fa:</b> apre Orba al posto della schermata Home originale, all\'accensione e quando premi Home. Una pressione lunga su Home apre la schermata Home originale.\n\n<b>Cosa non fa:</b> non legge il contenuto dello schermo, non registra nulla e non invia nulla. Orba non ha accesso a Internet.\n\nPuoi disattivarlo in qualsiasi momento in Impostazioni &gt; Sistema &gt; Accessibilità.</string>
+    <string name="accueil_accepter">Accetto, apri Impostazioni</string>
+    <string name="accueil_refuser">No, grazie</string>
+    <string name="accueil_chemin">Scegli «Tasto Home → Orba» nell\'elenco, poi attivalo.</string>
+
+    <string name="reprise_titre">Recuperare le tue impostazioni?</string>
+    <string name="reprise_texte">Su questa TV è installata un\'altra Orba. Orba può recuperarne i preferiti, l\'ordine dei riquadri, le app nascoste, il tema, la lingua e le altre impostazioni. Tutto avviene sulla TV: non viene inviato nulla altrove.\n\nPer questa Orba dovrai riattivare il tasto Home; poi potrai disinstallare quella vecchia.</string>
+    <string name="reprise_oui">Recupera le mie impostazioni</string>
+    <string name="reprise_non">Inizia da zero</string>
+    <string name="reprise_menu">Recupera le impostazioni dell\'altra Orba</string>
+    <string name="msg_reprise_ok">Impostazioni recuperate</string>
+    <string name="msg_reprise_ancienne">Aggiorna prima l\'altra Orba (versione 3.13 o successiva)</string>
+    <string name="msg_reprise_echec">Impossibile recuperare le impostazioni</string>
+
+    <string name="assistant_titre">%1$d/%2$d · %3$s</string>
+    <string name="assistant_continuer">Continua</string>
+    <string name="assistant_favoris">Preferiti (massimo %1$d)</string>
+
+    <string name="alerte_service_titre">Tasto Home disattivato</string>
+    <string name="alerte_service_texte">Android ha disattivato il servizio «Tasto Home → Orba». Succede quando Orba viene arrestata forzatamente (Impostazioni › App, pulitori di memoria), quando Orba è su una chiavetta USB scollegata o a volte dopo un aggiornamento. Riattivalo per mantenere Orba come schermata Home.</string>
+    <string name="alerte_service_reactiver">Riattiva</string>
+    <string name="alerte_service_plus_tard">Più tardi</string>
+    <string name="alerte_service_jamais">Non chiedere più</string>
 </resources>

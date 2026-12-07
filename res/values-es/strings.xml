@@ -2,7 +2,7 @@
 <resources>
     <string name="service_nom">Tecla Inicio → Orba</string>
     <string name="service_resume">Orba pasa a ser la pantalla de inicio. Mantén pulsado Inicio: inicio original.</string>
-    <string name="service_description">Este servicio convierte Orba en la pantalla de inicio de la tele. Tecla Inicio, pulsación corta: Orba. Pulsación larga: inicio original de Google TV / Android TV. Cuando el inicio original aparece solo (al encender o al salir de una aplicación), Orba lo sustituye. El servicio solo ve la tecla Inicio y el nombre de la aplicación en pantalla. No lee el contenido de la pantalla ni registra nada.</string>
+    <string name="service_description">Este servicio convierte Orba en la pantalla de inicio de la tele. Tecla Inicio, pulsación corta: Orba. Pulsación larga: inicio original de Google TV / Android TV. Cuando el inicio original aparece solo (al encender o al salir de una aplicación), Orba lo sustituye. El servicio recibe las teclas del mando pero solo reacciona a la tecla Inicio, y ve el nombre de la aplicación en pantalla. No lee el contenido de la pantalla ni registra nada.</string>
 
     <string name="code_langue" translatable="false">es</string>
     <string name="paire">%1$s: %2$s</string>
@@ -70,4 +70,36 @@
     <string name="signal_1">débil</string>
     <string name="signal_2">media</string>
     <string name="signal_3">fuerte</string>
+
+    <string name="heure">Hora</string>
+    <string name="heure_24">24 h</string>
+    <string name="heure_12">12 h</string>
+
+    <string name="accueil_reglage">Tecla Inicio</string>
+    <string name="etat_active">activada</string>
+    <string name="etat_inactive">desactivada</string>
+    <string name="accueil_titre">¿Abrir Orba con la tecla Inicio?</string>
+    <string name="accueil_texte">Google TV no permite elegir otra pantalla de inicio. Orba puede hacerlo con su servicio de accesibilidad «Tecla Inicio → Orba». Es opcional: sin él, Orba se abre como una aplicación normal.\n\n<b>Lo que ve el servicio:</b> las teclas del mando que Android le transmite (ignora todas las teclas salvo Inicio y no guarda ningún registro) y el nombre de la aplicación en pantalla, para reconocer la pantalla de inicio original.\n\n<b>Lo que hace con ello:</b> abre Orba en lugar de la pantalla de inicio original, al encender la tele y al pulsar Inicio. Una pulsación larga en Inicio abre la pantalla de inicio original.\n\n<b>Lo que no hace:</b> no lee el contenido de la pantalla, no guarda nada y no envía nada. Orba no tiene acceso a Internet.\n\nPuede desactivarlo en cualquier momento en Ajustes &gt; Sistema &gt; Accesibilidad.</string>
+    <string name="accueil_accepter">Acepto, abrir Ajustes</string>
+    <string name="accueil_refuser">No, gracias</string>
+    <string name="accueil_chemin">Elija «Tecla Inicio → Orba» en la lista y actívelo.</string>
+
+    <string name="reprise_titre">¿Recuperar sus ajustes?</string>
+    <string name="reprise_texte">Hay otra Orba instalada en esta tele. Orba puede recuperar sus favoritos, el orden de las aplicaciones, las aplicaciones ocultas, el tema, el idioma y los demás ajustes. Todo ocurre en la tele: no se envía nada a ninguna parte.\n\nTendrá que volver a activar la tecla Inicio para esta Orba; después podrá desinstalar la antigua.</string>
+    <string name="reprise_oui">Recuperar mis ajustes</string>
+    <string name="reprise_non">Empezar de cero</string>
+    <string name="reprise_menu">Recuperar los ajustes de la otra Orba</string>
+    <string name="msg_reprise_ok">Ajustes recuperados</string>
+    <string name="msg_reprise_ancienne">Actualice primero la otra Orba (versión 3.13 o posterior)</string>
+    <string name="msg_reprise_echec">No se pudieron recuperar los ajustes</string>
+
+    <string name="assistant_titre">%1$d/%2$d · %3$s</string>
+    <string name="assistant_continuer">Continuar</string>
+    <string name="assistant_favoris">Favoritos (máximo %1$d)</string>
+
+    <string name="alerte_service_titre">Tecla Inicio desactivada</string>
+    <string name="alerte_service_texte">Android ha desactivado el servicio «Tecla Inicio → Orba». Ocurre cuando Orba se fuerza a detener (Ajustes › Aplicaciones, limpiadores de memoria), cuando Orba está en una memoria USB desconectada o a veces tras una actualización. Vuelva a activarlo para mantener Orba como pantalla de inicio.</string>
+    <string name="alerte_service_reactiver">Volver a activar</string>
+    <string name="alerte_service_plus_tard">Más tarde</string>
+    <string name="alerte_service_jamais">No volver a preguntar</string>
 </resources>

@@ -77,19 +77,44 @@ final class Views {
         return new LinearGradient(x0, 0, x1, 0, DEGRADE, null, Shader.TileMode.CLAMP);
     }
 
+    // ---------- Dégradés réutilisés : rien n'est créé à chaque image tant que la forme ne bouge pas ----------
+
+    /** Dernier dégradé posé sur chaque pinceau (fil principal seulement). */
+    private static final java.util.WeakHashMap<Paint, Object[]> DEGRADES = new java.util.WeakHashMap<>();
+
+    /** Pose sur p un dégradé de (x0, y0) à (x1, y1), ou le dégradé signature si couleurs == null ; recréé seulement s'il change. */
+    static void degrade(Paint p, float x0, float y0, float x1, float y1, int c0, int c1, boolean signature) {
+        Object[] m = DEGRADES.get(p);
+        if (m != null && m[1] == p.getShader()) {
+            float[] k = (float[]) m[0];
+            if (k[0] == x0 && k[1] == y0 && k[2] == x1 && k[3] == y1 && k[4] == c0 && k[5] == c1 && k[6] == (signature ? 1 : 0)) return;
+        }
+        Shader s = signature ? new LinearGradient(x0, y0, x1, y1, DEGRADE, null, Shader.TileMode.CLAMP)
+                : new LinearGradient(x0, y0, x1, y1, c0, c1, Shader.TileMode.CLAMP);
+        p.setShader(s);
+        DEGRADES.put(p, new Object[]{new float[]{x0, y0, x1, y1, c0, c1, signature ? 1 : 0}, s});
+    }
+
+    /** Dégradé signature horizontal (cyan → bleu → violet) de x0 à x1, réutilisé. */
+    static void degrade(Paint p, float x0, float x1) { degrade(p, x0, 0, x1, 0, 0, 0, true); }
+
     /** Reflet glossy sur la moitié haute de r (à appeler avec le canevas déjà découpé à la forme). */
     static void reflet(Canvas c, RectF r, float rayon, int alpha, Paint p) {
-        p.setShader(new LinearGradient(0, r.top, 0, r.top + r.height() * 0.5f,
-                (alpha << 24) | 0xFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        if (alpha <= 0) return;
+        degrade(p, 0, r.top, 0, r.top + r.height() * 0.5f, 0xFFFFFFFF, 0x00FFFFFF, false);
+        p.setAlpha(Math.min(255, alpha));   // l'opacité du pinceau module le dégradé : pas de nouveau dégradé par image
         c.drawRoundRect(r.left, r.top, r.right, r.top + r.height() * 0.5f, rayon, rayon, p);
     }
 
     /** Filet « verre » : blanc en haut, cyan en bas. */
     static void filet(Canvas c, RectF r, float rayon, float epaisseur, int alphaHaut, int alphaBas, Paint p) {
+        if (alphaHaut <= 0) return;
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(epaisseur);
-        p.setShader(new LinearGradient(0, r.top, 0, r.bottom, (alphaHaut << 24) | 0xFFFFFF,
-                (alphaBas << 24) | (CYAN & 0xFFFFFF), Shader.TileMode.CLAMP));
+        // Rapport bas / haut constant pour un même appelant : le dégradé est réutilisé, l'opacité du pinceau fait le reste.
+        int bas = Math.min(255, Math.round(255f * alphaBas / alphaHaut));
+        degrade(p, 0, r.top, 0, r.bottom, 0xFFFFFFFF, (bas << 24) | (CYAN & 0xFFFFFF), false);
+        p.setAlpha(Math.min(255, alphaHaut));
         float e = epaisseur / 2f;
         c.drawRoundRect(r.left + e, r.top + e, r.right - e, r.bottom - e, rayon, rayon, p);
     }
@@ -221,9 +246,9 @@ final class Views {
             }
             float r = Math.min(body.height() / 2f, px(getContext(), 16));
             if (f > 0.01f) {
-                haloP.setShader(degrade(body.left, body.right));
+                degrade(haloP, body.left, body.right);
                 halo(c, body, r, glow, f * (0.8f + 0.2f * souffle()), haloP, tmp, 6, 26);
-                corps.setShader(new LinearGradient(0, body.top, 0, body.bottom, 0xFF16397A, PANEL_FOCUS, Shader.TileMode.CLAMP));
+                degrade(corps, 0, body.top, 0, body.bottom, 0xFF16397A, PANEL_FOCUS, false);
                 corps.setAlpha(Math.round(255 * f));
                 c.drawRoundRect(body, r, r, corps);
                 clip.reset();

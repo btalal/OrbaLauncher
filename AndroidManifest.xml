@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="fr.maison.accueil"
-    android:versionCode="25"
-    android:versionName="3.12">
+    android:installLocation="internalOnly"
+    android:versionCode="26"
+    android:versionName="3.13">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -11,11 +12,17 @@
     <!-- Ouvre la fenêtre de désinstallation d'Android (confirmation par l'utilisateur) : autorisation normale, sans demande -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
-    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <!-- Appli pour TV seulement : Google Play ne la propose qu'aux téléviseurs (l'APK GitHub reste installable partout) -->
+    <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <!-- Android 11+ : déclarer quelles applis et quels réglages on a besoin de voir -->
     <queries>
+        <!-- L'autre Orba (GitHub fr.maison.accueil / Google Play com.orbatech.launcher) : reprise des réglages -->
+        <package android:name="fr.maison.accueil" />
+        <package android:name="com.orbatech.launcher" />
+        <!-- Panneau Sources des téléviseurs Philips -->
+        <package android:name="org.droidtv.channels" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -71,9 +78,17 @@
         </activity>
 
         <!-- Écran de veille Orba (lancé par Orba après inactivité) -->
+        <!-- Réglages envoyés à l'autre Orba (et à elle seule), à sa demande : voir Reprise.java -->
+        <activity
+            android:name=".ExportReglages"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <activity
             android:name=".VeilleActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
             android:screenOrientation="landscape" />
 

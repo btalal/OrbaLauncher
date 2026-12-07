@@ -32,12 +32,13 @@ public class ToucheAccueilService extends AccessibilityService {
     private static final long APPUI_LONG_MS = 500;
     private static final long ANTI_BOUCLE_MS = 4000;
 
-    // Launchers d'origine connus sur Google TV, Android TV et Xiaomi TV (PatchWall)
+    // Launchers d'origine connus sur Google TV, Android TV, Xiaomi TV (PatchWall) et Fire TV
     private static final String[] LAUNCHERS_ORIGINE = {
             "com.google.android.apps.tv.launcherx",
             "com.google.android.tvlauncher",
             "com.google.android.leanbacklauncher",
-            "com.mitv.tvhome"
+            "com.mitv.tvhome",
+            "com.amazon.tv.launcher"
     };
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -125,13 +126,34 @@ public class ToucheAccueilService extends AccessibilityService {
         if (pkg.equals("com.android.systemui") || pkg.equals("org.droidtv.tvsystemui")
                 || pkg.equals("android") || !cls.contains(".")) return;
         pkgAffiche = pkg;
+        relances = 0;
         if (!pkg.equals(getPackageName())) accueilOrigineVoulu = false;  // une autre appli a été ouverte
     }
 
-    /** Remplace l'accueil d'origine par Orba, au plus une fois toutes les 4 s. */
+    private int relances = 0;   // nouvelles vérifications d'affilée après l'anti-boucle (bornées)
+
+    /** Revérifie à la fin de l'anti-boucle : l'accueil d'origine revenu entre-temps ne doit pas rester. */
+    private final Runnable reverifier = new Runnable() {
+        @Override public void run() {
+            if (estLauncherOrigine(pkgAffiche) && !accueilOrigineVoulu && relances < 2) {
+                relances++;
+                remplacer();
+            }
+        }
+    };
+
+    /**
+     * Remplace l'accueil d'origine par Orba, au plus une fois toutes les 4 s (anti-boucle). Si l'accueil d'origine
+     * revient pendant ces 4 s (sortie rapide d'une appli), il est revérifié à la fin au lieu d'être laissé à l'écran.
+     */
     private void remplacer() {
         long now = SystemClock.uptimeMillis();
-        if (now - derniereRedirection < ANTI_BOUCLE_MS) return;
+        long reste = ANTI_BOUCLE_MS - (now - derniereRedirection);
+        if (reste > 0) {
+            handler.removeCallbacks(reverifier);
+            handler.postDelayed(reverifier, reste + 100);
+            return;
+        }
         derniereRedirection = now;
         ouvrirOrba();
     }

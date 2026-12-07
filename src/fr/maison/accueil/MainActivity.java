@@ -108,6 +108,7 @@ public class MainActivity extends Activity {
 
     static final class App {
         String pkg;
+        String source;   // catégorie + activité + fichier APK : change quand l'appli est mise à jour
         String label;
         Intent intent;
         Drawable image;
@@ -149,13 +150,6 @@ public class MainActivity extends Activity {
         }
     };
 
-    /** Met à jour l'icône réseau toutes les 10 s. */
-    private final Runnable majReseau = new Runnable() {
-        @Override public void run() {
-            reseau.majEtat();
-            handler.postDelayed(this, 10_000);
-        }
-    };
     private String signature = "";
     private int shift = 0;
     private Typeface interFin, gras, moyen;
@@ -171,9 +165,16 @@ public class MainActivity extends Activity {
         }
     };
 
+    /** Appli installée, mise à jour, supprimée ou activée / désactivée ; applis d'une clé USB (stockage adopté) qui apparaissent ou disparaissent. */
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { loadApps(); }
     };
+    private final BroadcastReceiver stockageReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { loadApps(); }
+    };
+    /** Lecture des applis hors du fil principal, une à la fois et dans l'ordre. */
+    private final java.util.concurrent.ExecutorService chargeur = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private boolean chargeAuDemarrage = false;   // liste déjà lue dans onCreate : inutile de la relire au premier onResume
 
     /** Charge une police intégrée ; en cas de souci, police système (jamais de plantage). */
     private Typeface police(String fichier) {
@@ -204,9 +205,10 @@ public class MainActivity extends Activity {
             moyen = police("montserrat-600.ttf");    // noms d'applis, section, menus : Montserrat SemiBold
         }
         if (!prefs.getBoolean("init", false)) {
+            // Toute première ouverture : l'assistant se lance (une mise à jour d'une ancienne Orba, elle, a déjà « init »)
             Set<String> m = new HashSet<>();
             Collections.addAll(m, MASQUEES_PAR_DEFAUT);
-            prefs.edit().putStringSet("masquees", m).putBoolean("init", true).apply();
+            prefs.edit().putStringSet("masquees", m).putBoolean("init", true).putInt("assistant", 0).apply();
         }
         colonnes = prefs.getInt("colonnes", COLONNES_DEFAUT);
         fondMode = prefs.getInt("fond", 0);
@@ -245,7 +247,7 @@ public class MainActivity extends Activity {
         // Logo Orba : anneau vectoriel (d'après orba_symbole.svg) + ORBA en Montserrat ExtraBold
         // (dessin vectoriel natif d'Android : res/drawable/logo_anneau.xml, rendu net à la taille exacte)
         android.widget.ImageView anneau = new android.widget.ImageView(this);
-        anneau.setImageResource(getResources().getIdentifier("logo_anneau", "drawable", getPackageName()));
+        anneau.setImageResource(R.drawable.logo_anneau);
         anneau.setContentDescription("Orba");
         LinearLayout marque = new LinearLayout(this);   // anneau puis « Orba », dans cet ordre même en arabe
         marque.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -296,8 +298,9 @@ public class MainActivity extends Activity {
         rp.setMarginEnd(dp(18));
         ligne.addView(reglages, rp);
         TextClock time = new TextClock(this);
-        time.setFormat24Hour("HH:mm");
-        time.setFormat12Hour("HH:mm");
+        int modeHeure = Langue.modeHeure(this);   // automatique : TextClock suit le réglage 12 / 24 h de la télé
+        time.setFormat24Hour(modeHeure == 2 ? "h:mm" : "HH:mm");
+        time.setFormat12Hour(modeHeure == 1 ? "HH:mm" : "h:mm");
         time.setTypeface(interFin);
         time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
         time.setTextColor(TEXTE);
@@ -446,18 +449,31 @@ public class MainActivity extends Activity {
         filter.addAction(Intent.ACTION_PACKAGE_ADDED);
         filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
         filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
         filter.addDataScheme("package");
+        IntentFilter cle = new IntentFilter();   // sans « package: » : applis installées sur une clé USB (Philips)
+        cle.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE);
+        cle.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(packageReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            registerReceiver(stockageReceiver, cle, Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(packageReceiver, filter);
+            registerReceiver(stockageReceiver, cle);
         }
-        loadApps();
+        // Première lecture tout de suite (l'écran arrive complet, et « Au démarrage » trouve son appli)
+        appliquerApps(lireApps(new java.util.HashMap<String, App>()));
+        chargeAuDemarrage = true;
+        if (!aDesSources()) sources.setVisibility(View.GONE);   // boîtier sans entrée HDMI : bouton inutile
         if (rouvrirReglages) {
             rouvrirReglages = false;
             handler.postDelayed(new Runnable() {
                 @Override public void run() { if (!isFinishing()) montrerReglages(); }
             }, 250);
+        } else if (etapeAssistant() >= 0) {
+            handler.postDelayed(new Runnable() {
+                @Override public void run() { assistant(); }
+            }, 400);
         }
     }
 
@@ -504,14 +520,53 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        loadApps();
+        if (chargeAuDemarrage) chargeAuDemarrage = false; else loadApps();   // en arrière-plan : la télécommande répond tout de suite
         ouvrirAppliDemarrage();
         ondes.start();
         handler.removeCallbacks(mover);
         handler.post(mover);
-        handler.removeCallbacks(majReseau);
-        handler.post(majReseau);
+        suivreReseau(true);
         relancerVeille();
+        surveillerService();
+    }
+
+    /** Une seule alerte par lancement d'Orba (le processus) : jamais d'insistance. */
+    private static boolean alerteServiceMontree = false;
+
+    /**
+     * Android coupe le service « Touche Accueil » sans prévenir : arrêt forcé d'Orba (Paramètres > Applis,
+     * nettoyeurs de mémoire), clé USB retirée quand Orba y est installée, parfois une mise à jour.
+     * Si l'utilisateur l'avait activé (ou accepté l'écran d'accord) et qu'il est coupé, on le lui dit une fois.
+     */
+    private void surveillerService() {
+        if (serviceActif()) {
+            if (!prefs.getBoolean("service_vu", false)) prefs.edit().putBoolean("service_vu", true).apply();
+            return;
+        }
+        if (alerteServiceMontree || etapeAssistant() >= 0) return;
+        if (!prefs.getBoolean("service_vu", false) && !prefs.getBoolean("accord_accueil", false)) return;
+        handler.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (alerteServiceMontree || isFinishing() || !hasWindowFocus() || serviceActif()) return;   // une autre fenêtre est ouverte
+                alerteServiceMontree = true;
+                fenetre(getString(R.string.alerte_service_titre), getText(R.string.alerte_service_texte),
+                        new String[]{getString(R.string.alerte_service_reactiver), getString(R.string.alerte_service_plus_tard),
+                                getString(R.string.alerte_service_jamais)}, new Choix() {
+                            @Override public void choisi(int k) {
+                                if (k == 0) {
+                                    if (prefs.getBoolean("accord_accueil", false)) {
+                                        ouvrir(Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS);
+                                        Toast.makeText(MainActivity.this, R.string.accueil_chemin, Toast.LENGTH_LONG).show();
+                                    } else {
+                                        expliquerToucheAccueil(false);   // pas encore d'accord enregistré : l'écran d'explication d'abord
+                                    }
+                                } else if (k == 2) {
+                                    prefs.edit().remove("service_vu").putBoolean("accord_accueil", false).apply();
+                                }
+                            }
+                        }, 0);
+            }
+        }, 900);
     }
 
     @Override protected void onPause() {
@@ -519,13 +574,53 @@ public class MainActivity extends Activity {
         if (enDeplacement != null) finirDeplacement();
         ondes.stop();
         handler.removeCallbacks(mover);
-        handler.removeCallbacks(majReseau);
+        suivreReseau(false);
         handler.removeCallbacks(lancerVeille);
     }
 
     @Override protected void onDestroy() {
         super.onDestroy();
         try { unregisterReceiver(packageReceiver); } catch (IllegalArgumentException ignored) { }
+        try { unregisterReceiver(stockageReceiver); } catch (IllegalArgumentException ignored) { }
+        chargeur.shutdown();
+    }
+
+    // ------------------------------------------------------------------ réseau
+
+    private android.net.ConnectivityManager.NetworkCallback rappelReseau;
+
+    /** Icône réseau : Android prévient Orba à chaque changement (connexion, coupure, force du signal). */
+    private void suivreReseau(boolean oui) {
+        android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (rappelReseau != null) {
+            try { cm.unregisterNetworkCallback(rappelReseau); } catch (RuntimeException ignored) { }
+            rappelReseau = null;
+        }
+        if (!oui) return;
+        reseau.majEtat();
+        final Runnable maj = new Runnable() { @Override public void run() { reseau.majEtat(); } };
+        rappelReseau = new android.net.ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(android.net.Network n) { handler.post(maj); }
+            @Override public void onLost(android.net.Network n) { handler.post(maj); }
+            @Override public void onCapabilitiesChanged(android.net.Network n, android.net.NetworkCapabilities nc) { handler.post(maj); }
+        };
+        try { cm.registerDefaultNetworkCallback(rappelReseau); }
+        catch (RuntimeException e) { rappelReseau = null; }
+    }
+
+    /** Vrai si la télé a des entrées (HDMI, antenne…) : panneau Sources Philips, ou entrées déclarées à Android. */
+    private boolean aDesSources() {
+        try {
+            if (getPackageManager().resolveActivity(new Intent("org.droidtv.intent.action.SOURCE_LIST")
+                    .setPackage("org.droidtv.channels"), 0) != null) return true;
+        } catch (RuntimeException ignored) { }
+        try {
+            android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) getSystemService(TV_INPUT_SERVICE);
+            if (tim != null) for (android.media.tv.TvInputInfo info : tim.getTvInputList()) {
+                if (info.isPassthroughInput() && !info.isHidden(this)) return true;
+            }
+        } catch (RuntimeException ignored) { }
+        return false;
     }
 
     /** Sur un écran d'accueil, Retour ne doit mener nulle part. */
@@ -533,7 +628,29 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ applis
 
+    /**
+     * Relit les applis installées en arrière-plan, sans bloquer la télécommande, puis met l'écran à jour
+     * seulement si quelque chose a changé. Appelé au retour sur Orba et à chaque installation / mise à jour.
+     */
     private void loadApps() {
+        final java.util.Map<String, App> anciens = new java.util.HashMap<>(cache);
+        chargeur.execute(new Runnable() {
+            @Override public void run() {
+                final List<App> liste;
+                try { liste = lireApps(anciens); } catch (RuntimeException e) { return; }   // gestionnaire de paquets indisponible : on garde l'écran actuel
+                handler.post(new Runnable() {
+                    @Override public void run() { if (!isDestroyed()) appliquerApps(liste); }
+                });
+            }
+        });
+    }
+
+    /**
+     * Liste des applis à afficher. Une appli déjà connue et inchangée est reprise telle quelle (son logo
+     * n'est pas redécodé) ; une appli installée ou mise à jour depuis (autre fichier APK) est rechargée :
+     * son nouveau logo et son nouveau point d'entrée sont pris en compte.
+     */
+    private List<App> lireApps(java.util.Map<String, App> anciens) {
         PackageManager pm = getPackageManager();
         List<App> list = new ArrayList<>();
         Set<String> seen = new HashSet<>();
@@ -547,8 +664,12 @@ public class MainActivity extends Activity {
                 if (ri.activityInfo == null) continue;
                 String pkg = ri.activityInfo.packageName;
                 if (pkg.equals(getPackageName()) || !seen.add(pkg)) continue;
+                String source = cat + "|" + ri.activityInfo.name + "|" + ri.activityInfo.applicationInfo.sourceDir;
+                App deja = anciens.get(pkg);
+                if (deja != null && source.equals(deja.source)) { list.add(deja); continue; }
                 App a = new App();
                 a.pkg = pkg;
+                a.source = source;
                 a.label = String.valueOf(ri.loadLabel(pm));
                 a.intent = new Intent(Intent.ACTION_MAIN)
                         .addCategory(cat)
@@ -558,6 +679,7 @@ public class MainActivity extends Activity {
                 if (banner == null) banner = ri.activityInfo.applicationInfo.loadBanner(pm);
                 a.isBanner = banner != null;
                 a.image = banner != null ? banner : ri.loadIcon(pm);
+                couleurFond(a);   // couleur de fond et de halo calculées une seule fois par version d'appli
                 list.add(a);
             }
         }
@@ -567,28 +689,40 @@ public class MainActivity extends Activity {
         });
 
         if (!seen.contains(SETTINGS_PKG)) {
-            App s = new App();
-            s.pkg = SETTINGS_PKG;
-            s.label = getString(R.string.parametres);
-            s.intent = new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try {
-                Drawable d = pm.getApplicationBanner(SETTINGS_PKG);
-                s.isBanner = d != null;
-                s.image = d != null ? d : pm.getApplicationIcon(SETTINGS_PKG);
-            } catch (PackageManager.NameNotFoundException e) {
-                s.image = getDrawable(android.R.drawable.ic_menu_preferences);
+            App s = anciens.get(SETTINGS_PKG);
+            if (s == null) {
+                s = new App();
+                s.pkg = SETTINGS_PKG;
+                s.label = getString(R.string.parametres);
+                s.intent = new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    Drawable d = pm.getApplicationBanner(SETTINGS_PKG);
+                    s.isBanner = d != null;
+                    s.image = d != null ? d : pm.getApplicationIcon(SETTINGS_PKG);
+                } catch (PackageManager.NameNotFoundException e) {
+                    s.image = getDrawable(android.R.drawable.ic_menu_preferences);
+                }
+                couleurFond(s);
             }
             list.add(s);
         }
+        return list;
+    }
 
-        // Couleur de fond calculée une seule fois par appli.
-        for (int i = 0; i < list.size(); i++) {
-            App a = list.get(i);
-            App deja = cache.get(a.pkg);
-            if (deja != null) { list.set(i, deja); } else { couleurFond(a); cache.put(a.pkg, a); }
-        }
+    /** Fil principal : remplace la liste des applis et reconstruit l'écran si une appli a changé. */
+    private void appliquerApps(List<App> list) {
+        boolean change = list.size() != cache.size();
+        for (App a : list) if (cache.get(a.pkg) != a) change = true;   // appli nouvelle ou mise à jour (nouvel objet)
+        cache.clear();
+        for (App a : list) cache.put(a.pkg, a);
         toutes.clear();
         toutes.addAll(list);
+        if (enDeplacement != null) return;   // tuile en cours de déplacement : l'écran sera remis à jour au prochain retour
+        if (change) {
+            signature = "";   // logos à redessiner même si l'ordre est le même
+            View v = getCurrentFocus();
+            if (v instanceof Tile) focusPkg = ((Tile) v).app.pkg;   // la sélection reste sur la même tuile
+        }
         appliquerOrdre();
     }
 
@@ -683,10 +817,18 @@ public class MainActivity extends Activity {
     interface Choix { void choisi(int index); }
 
     /** Fenêtre de choix aux couleurs d'Orba (bleu nuit, contour cyan sur l'option choisie). */
-    private void choisir(String titre, final String[] options, final Choix action) { choisir(titre, options, action, 0); }
+    private Dialog choisir(String titre, final String[] options, final Choix action) { return choisir(titre, options, action, 0); }
 
     /** Idem, avec l'option de départ (la valeur actuellement choisie) déjà sélectionnée à la télécommande. */
-    private void choisir(String titre, final String[] options, final Choix action, int depart) {
+    private Dialog choisir(String titre, final String[] options, final Choix action, int depart) {
+        return fenetre(titre, null, options, action, depart);
+    }
+
+    /**
+     * Fenêtre Orba : titre, texte d'explication facultatif (il défile s'il est long : flèche Haut depuis les
+     * boutons, puis Haut / Bas), puis les options. Utilisée pour les menus, l'assistant et l'écran d'accord.
+     */
+    private Dialog fenetre(String titre, CharSequence texte, final String[] options, final Choix action, int depart) {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
@@ -721,13 +863,33 @@ public class MainActivity extends Activity {
         tp.setMarginStart(dp(8));
         panneau.addView(trait, tp);
 
+        float large = t.getPaint().measureText(titre) + dp(52);   // largeur utile : aucun libellé coupé, quelle que soit la langue
+        if (texte != null) {
+            // Texte d'explication : il prend la place disponible et défile ; les boutons restent toujours visibles.
+            TextView corps = new TextView(this);
+            corps.setText(texte);
+            corps.setTypeface(interFin);
+            corps.setTextSize(TypedValue.COMPLEX_UNIT_SP, rtl ? 18 : 16);
+            corps.setTextColor(TEXTE);
+            corps.setLineSpacing(dp(3), 1f);
+            corps.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            corps.setPaddingRelative(dp(8), dp(4), dp(8), dp(8));
+            ScrollView defil = new ScrollView(this);
+            defil.setVerticalScrollBarEnabled(true);
+            defil.setVerticalFadingEdgeEnabled(true);
+            defil.setFadingEdgeLength(dp(24));
+            defil.setFocusable(true);   // la télécommande peut faire défiler le texte
+            defil.addView(corps);
+            panneau.addView(defil, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            large = dp(860);
+        }
+
         // Options : pilules glossy avec halo animé ; la marge du halo est incluse dans chaque option (jamais rogné)
         LinearLayout liste = new LinearLayout(this);
         liste.setOrientation(LinearLayout.VERTICAL);
         liste.setClipChildren(false);
         liste.setClipToPadding(false);
         TextView premier = null;
-        float large = t.getPaint().measureText(titre) + dp(52);   // largeur utile : aucun libellé coupé, quelle que soit la langue
         for (int i = 0; i < options.length; i++) {
             final int idx = i;
             Views.Option o = new Views.Option(this, options[i], moyen, rtl ? 19 : 17, TEXTE);   // l'arabe paraît plus petit à taille égale
@@ -748,7 +910,9 @@ public class MainActivity extends Activity {
         sv.setClipChildren(false);
         sv.setClipToPadding(false);
         sv.addView(liste);
-        panneau.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        panneau.addView(sv, texte != null   // avec un texte : les boutons gardent leur hauteur, c'est le texte qui défile
+                ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         final int hauteurMax = Math.round(getResources().getDisplayMetrics().heightPixels * 0.86f);
         FrameLayout cadre = new FrameLayout(this) {
             @Override protected void onMeasure(int ws, int hs) {
@@ -761,11 +925,12 @@ public class MainActivity extends Activity {
         Window w = d.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            w.setLayout(Math.round(Math.max(dp(460), Math.min(dp(640), large))), ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(Math.round(Math.max(dp(460), Math.min(dp(texte != null ? 880 : 640), large))), ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setDimAmount(0.65f);
         }
         d.show();
         if (premier != null) premier.requestFocus();
+        return d;
     }
 
     private String texteVeille(int minutes) {
@@ -782,21 +947,35 @@ public class MainActivity extends Activity {
         int l = 0;
         for (int i = 0; i < langues.length; i++) if (Langue.CODES[i].equals(langue)) l = i;
         final int langueActuelle = l;
-        final String[] options = {
-                paire(R.string.theme, themes[Views.theme]),
-                paire(R.string.langue, langues[langueActuelle]),
-                paire(R.string.tuiles_par_ligne, String.format(Locale.getDefault(), "%d", colonnes)),
-                paire(R.string.fond, fonds[fondMode]),
-                paire(R.string.halo, getString(haloCyan ? R.string.halo_orba : R.string.halo_appli)),
-                paire(R.string.veille, texteVeille(veilleMinutes)),
-                getString(R.string.veille_voir),
-                paire(R.string.au_demarrage, nomAppliDemarrage()),
-                getString(R.string.applis_masquees),
-                getString(R.string.parametres_tele)
-        };
-        choisir(getString(R.string.reglages_orba), options, new Choix() {
-            @Override public void choisi(int i) {
-                switch (i) {
+        final String[] heures = {getString(R.string.langue_auto), getString(R.string.heure_24), getString(R.string.heure_12)};
+        final String autre = Reprise.autre(this);
+        // Chaque ligne porte son code : on peut en ajouter ou en masquer sans décaler les autres.
+        final List<String> options = new ArrayList<>();
+        final List<Integer> codes = new ArrayList<>();
+        options.add(paire(R.string.theme, themes[Views.theme])); codes.add(0);
+        options.add(paire(R.string.langue, langues[langueActuelle])); codes.add(1);
+        options.add(paire(R.string.heure, heures[Langue.modeHeure(this)])); codes.add(10);
+        options.add(paire(R.string.tuiles_par_ligne, String.format(Locale.getDefault(), "%d", colonnes))); codes.add(2);
+        options.add(paire(R.string.fond, fonds[fondMode])); codes.add(3);
+        options.add(paire(R.string.halo, getString(haloCyan ? R.string.halo_orba : R.string.halo_appli))); codes.add(4);
+        options.add(paire(R.string.veille, texteVeille(veilleMinutes))); codes.add(5);
+        options.add(getString(R.string.veille_voir)); codes.add(6);
+        options.add(paire(R.string.au_demarrage, nomAppliDemarrage())); codes.add(7);
+        options.add(paire(R.string.accueil_reglage, getString(serviceActif() ? R.string.etat_active : R.string.etat_inactive))); codes.add(11);
+        options.add(getString(R.string.applis_masquees)); codes.add(8);
+        if (autre != null) { options.add(getString(R.string.reprise_menu)); codes.add(12); }
+        options.add(getString(R.string.parametres_tele)); codes.add(9);
+        choisir(getString(R.string.reglages_orba), options.toArray(new String[0]), new Choix() {
+            @Override public void choisi(int choix) {
+                switch (codes.get(choix)) {
+                    case 10: choisirValeur(getString(R.string.heure), heures, new Choix() {
+                        @Override public void choisi(int k) {
+                            prefs.edit().putInt("heure", k).apply();
+                            rouvrirReglages = true;   // l'horloge est recréée avec le nouveau format
+                            recreate();
+                        } }, Langue.modeHeure(MainActivity.this)); break;
+                    case 11: expliquerToucheAccueil(false); break;
+                    case 12: demanderReglages(autre); break;
                     case 0: choisirValeur(getString(R.string.theme), new String[]{getString(R.string.theme_orba),
                             getString(R.string.theme_glossy), getString(R.string.theme_oled)}, new Choix() {
                         @Override public void choisi(int k) {
@@ -843,6 +1022,175 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    // ------------------------------------------------------------------ touche Accueil (écran d'accord)
+
+    /** Vrai si le service « Touche Accueil → Orba » de CETTE appli est activé dans les Paramètres. */
+    private boolean serviceActif() {
+        String actifs = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (actifs == null) return false;
+        ComponentName moi = new ComponentName(this, ToucheAccueilService.class);
+        for (String s : actifs.split(":")) {
+            ComponentName c = ComponentName.unflattenFromString(s);
+            if (moi.equals(c)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Écran d'explication exigé par Google Play AVANT d'envoyer vers le réglage d'accessibilité : ce que le
+     * service voit, ce qu'il en fait, ce qu'il ne fait pas. Les Paramètres ne s'ouvrent qu'après « J'accepte ».
+     * Rouvrable à tout moment depuis Réglages Orba > Touche Accueil. Dans l'assistant, la suite vient après.
+     */
+    private void expliquerToucheAccueil(final boolean assistant) {
+        String titre = getString(R.string.accueil_titre);
+        if (assistant) titre = getString(R.string.assistant_titre, 4, 4, titre);
+        Dialog d = fenetre(titre, getText(R.string.accueil_texte),
+                new String[]{getString(R.string.accueil_accepter), getString(R.string.accueil_refuser)}, new Choix() {
+                    @Override public void choisi(int k) {
+                        prefs.edit().putBoolean("accord_accueil", k == 0).apply();
+                        if (assistant) finirAssistant();
+                        if (k == 0) {
+                            ouvrir(Settings.ACTION_ACCESSIBILITY_SETTINGS, Settings.ACTION_SETTINGS);
+                            Toast.makeText(MainActivity.this, R.string.accueil_chemin, Toast.LENGTH_LONG).show();
+                        }
+                    }
+                }, 0);
+        if (assistant) d.setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
+            @Override public void onCancel(android.content.DialogInterface di) { finirAssistant(); }   // Retour = « Non merci », sans rien mémoriser
+        });
+    }
+
+    // ------------------------------------------------------------------ reprise des réglages (GitHub ↔ Google Play)
+
+    private static final int DEMANDE_REGLAGES = 7;
+
+    /** Demande ses réglages à l'autre Orba installée ; elle répond seulement à Orba. */
+    private void demanderReglages(String autre) {
+        if (autre == null || !Reprise.saitExporter(this, autre)) {
+            Toast.makeText(this, R.string.msg_reprise_ancienne, Toast.LENGTH_LONG).show();
+            if (etapeAssistant() == 0) etapeSuivante(1);
+            return;
+        }
+        try {
+            startActivityForResult(Reprise.demande(autre), DEMANDE_REGLAGES);
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.msg_reprise_echec, Toast.LENGTH_LONG).show();
+            if (etapeAssistant() == 0) etapeSuivante(1);
+        }
+    }
+
+    @Override protected void onActivityResult(int demande, int resultat, Intent data) {
+        super.onActivityResult(demande, resultat, data);
+        if (demande != DEMANDE_REGLAGES) return;
+        int n = resultat == RESULT_OK && data != null ? Reprise.importer(this, data.getBundleExtra(Reprise.EXTRA)) : 0;
+        if (n == 0) {
+            Toast.makeText(this, R.string.msg_reprise_echec, Toast.LENGTH_LONG).show();
+            if (etapeAssistant() == 0) etapeSuivante(1);
+            return;
+        }
+        Toast.makeText(this, R.string.msg_reprise_ok, Toast.LENGTH_LONG).show();
+        // Langue, thème, favoris et ordre repris : l'assistant passe directement à la touche Accueil.
+        if (etapeAssistant() >= 0) prefs.edit().putInt("assistant", 4).commit();
+        recreate();
+    }
+
+    // ------------------------------------------------------------------ assistant de premier lancement
+
+    /** Étape de l'assistant : -1 = terminé (ou mise à jour d'une ancienne Orba), 0 reprise, 1 langue, 2 thème, 3 favoris, 4 touche Accueil. */
+    private int etapeAssistant() { return prefs.getInt("assistant", -1); }
+
+    private void etapeSuivante(int etape) {
+        prefs.edit().putInt("assistant", etape).apply();
+        assistant();
+    }
+
+    private void finirAssistant() { prefs.edit().remove("assistant").apply(); }
+
+    /** Assistant du premier lancement : reprise éventuelle, langue, thème, favoris, touche Accueil (avec accord). */
+    private void assistant() {
+        if (isFinishing()) return;
+        final int etape = etapeAssistant();
+        Dialog d = null;
+        switch (etape) {
+            case 0: {
+                final String autre = Reprise.autre(this);
+                if (autre == null) { etapeSuivante(1); return; }
+                d = fenetre(getString(R.string.reprise_titre), getText(R.string.reprise_texte),
+                        new String[]{getString(R.string.reprise_oui), getString(R.string.reprise_non)}, new Choix() {
+                            @Override public void choisi(int k) { if (k == 0) demanderReglages(autre); else etapeSuivante(1); }
+                        }, 0);
+                break;
+            }
+            case 1: {
+                final String[] langues = Langue.NOMS.clone();
+                langues[0] = getString(R.string.langue_auto);
+                int l = 0;
+                for (int i = 0; i < langues.length; i++) if (Langue.CODES[i].equals(Langue.choisie(this))) l = i;
+                final int actuelle = l;
+                d = choisir(getString(R.string.assistant_titre, 1, 4, getString(R.string.langue)), langues, new Choix() {
+                    @Override public void choisi(int k) {
+                        if (k == actuelle) { etapeSuivante(2); return; }
+                        prefs.edit().putString(Langue.PREF, Langue.CODES[k]).putInt("assistant", 2).commit();
+                        recreate();   // l'écran et l'assistant repartent dans la langue choisie
+                    }
+                }, actuelle);
+                break;
+            }
+            case 2:
+                d = choisir(getString(R.string.assistant_titre, 2, 4, getString(R.string.theme)), new String[]{getString(R.string.theme_orba),
+                        getString(R.string.theme_glossy), getString(R.string.theme_oled)}, new Choix() {
+                    @Override public void choisi(int k) {
+                        if (k == Views.theme) { etapeSuivante(3); return; }
+                        prefs.edit().putInt("theme", k).putInt("assistant", 3).commit();
+                        recreate();
+                    }
+                }, Views.theme);
+                break;
+            case 3:
+                d = choisirFavoris(0);
+                break;
+            case 4:
+                if (serviceActif()) { finirAssistant(); return; }   // déjà activé (par exemple avant une réinstallation)
+                expliquerToucheAccueil(true);
+                return;
+            default:
+                return;
+        }
+        if (d != null) d.setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
+            @Override public void onCancel(android.content.DialogInterface di) { etapeSuivante(etape + 1); }   // Retour : étape passée
+        });
+    }
+
+    /** Étape « Favoris » : cocher jusqu'à 4 applis (✓), puis Continuer. */
+    private Dialog choisirFavoris(int depart) {
+        final List<App> liste = new ArrayList<>();
+        for (App a : toutes) if (!SETTINGS_PKG.equals(a.pkg)) liste.add(a);
+        final Collator collator = Collator.getInstance(Locale.getDefault());
+        Collections.sort(liste, new Comparator<App>() {
+            @Override public int compare(App x, App y) { return collator.compare(x.label, y.label); }
+        });
+        String[] noms = new String[liste.size() + 1];
+        noms[0] = getString(R.string.assistant_continuer);
+        for (int i = 0; i < liste.size(); i++) noms[i + 1] = (favoris.contains(liste.get(i)) ? "✓  " : "      ") + liste.get(i).label;
+        Dialog d = choisir(getString(R.string.assistant_titre, 3, 4, getString(R.string.assistant_favoris, MAX_FAVORIS)), noms, new Choix() {
+            @Override public void choisi(int k) {
+                if (k == 0) { etapeSuivante(4); return; }
+                App a = liste.get(k - 1);
+                List<App> f = new ArrayList<>(favoris);
+                if (f.contains(a)) f.remove(a);
+                else if (f.size() >= MAX_FAVORIS) Toast.makeText(MainActivity.this, getString(R.string.msg_favoris_max, MAX_FAVORIS), Toast.LENGTH_LONG).show();
+                else f.add(a);
+                prefs.edit().putString("favoris", joindre(f)).apply();
+                appliquerOrdre();
+                Dialog suite = choisirFavoris(k);
+                suite.setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
+                    @Override public void onCancel(android.content.DialogInterface di) { etapeSuivante(4); }
+                });
+            }
+        }, depart);
+        return d;
     }
 
     /** Les nombres de a à b, écrits dans les chiffres de la langue. */
@@ -1232,7 +1580,8 @@ public class MainActivity extends Activity {
         final int hautNom;                  // place du nom sous la tuile
         final float rayon = dp(14);
         final RectF carte = new RectF();
-        final RectF tmp = new RectF();
+        final RectF tmp = new RectF(), zone = new RectF();   // réutilisés à chaque image (aucune allocation pendant l'animation)
+        final Paint deplace = new Paint(Paint.ANTI_ALIAS_FLAG);
         final Path clip = new Path();
         final Paint fond = new Paint(Paint.ANTI_ALIAS_FLAG);
         final Paint lueur = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1317,13 +1666,12 @@ public class MainActivity extends Activity {
         @Override public void draw(Canvas c) {
             super.draw(c);
             if (enDeplacement == app) {
-                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(dp(3));
-                p.setColor(0xFFF2F2F2);
+                deplace.setStyle(Paint.Style.STROKE);
+                deplace.setStrokeWidth(dp(3));
+                deplace.setColor(0xFFF2F2F2);
                 float g = dp(6);
                 tmp.set(carte.left - g, carte.top - g, carte.right + g, carte.bottom + g);
-                c.drawRoundRect(tmp, rayon + g, rayon + g, p);
+                c.drawRoundRect(tmp, rayon + g, rayon + g, deplace);
             }
         }
 
@@ -1355,7 +1703,7 @@ public class MainActivity extends Activity {
                     d.setBounds(Math.round(carte.left), Math.round(carte.top), Math.round(carte.right), Math.round(carte.bottom));
                 } else {
                     float s = carte.height() * 0.62f;
-                    RectF zone = new RectF(carte.centerX() - s / 2, carte.centerY() - s / 2, carte.centerX() + s / 2, carte.centerY() + s / 2);
+                    zone.set(carte.centerX() - s / 2, carte.centerY() - s / 2, carte.centerX() + s / 2, carte.centerY() + s / 2);
                     int iw = d.getIntrinsicWidth(), ih = d.getIntrinsicHeight();
                     if (iw > 0 && ih > 0) {
                         float k = Math.min(zone.width() / iw, zone.height() / ih);
@@ -1471,10 +1819,10 @@ public class MainActivity extends Activity {
             } else if (focus > 0.01f) {
                 rond.set(cx - r, cy - r, cx + r, cy + r);
                 float s = Views.souffle();
-                halo.setShader(Views.degrade(rond.left, rond.right));
+                Views.degrade(halo, rond.left, rond.right);
                 Views.halo(c, rond, r, dp(7) * (0.8f + 0.2f * s), focus * (0.75f + 0.25f * s), halo, tmp, 6, 30);
-                // disque de verre bleu nuit, reflet glossy, filet blanc → cyan
-                disque.setShader(new LinearGradient(0, rond.top, 0, rond.bottom, 0xFF16397A, Views.PANEL_FOCUS, Shader.TileMode.CLAMP));
+                // disque de verre bleu nuit, reflet glossy, filet blanc → cyan (dégradés réutilisés d'une image à l'autre)
+                Views.degrade(disque, 0, rond.top, 0, rond.bottom, 0xFF16397A, Views.PANEL_FOCUS, false);
                 disque.setAlpha(Math.round(focus * 255));
                 c.drawCircle(cx, cy, r, disque);
                 clip.reset();
@@ -1500,7 +1848,7 @@ public class MainActivity extends Activity {
 
         ReglagesView(Context c) {
             super(c, c.getString(R.string.parametres));
-            icone = c.getDrawable(c.getResources().getIdentifier("ic_reglages", "drawable", c.getPackageName())).mutate();
+            icone = c.getDrawable(R.drawable.ic_reglages).mutate();
         }
 
         @Override void dessiner(Canvas c, float x, float y, float t) {

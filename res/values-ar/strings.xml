@@ -2,7 +2,7 @@
 <resources>
     <string name="service_nom">زر الشاشة الرئيسية ← Orba</string>
     <string name="service_resume">يجعل Orba الشاشة الرئيسية. اضغط مطولًا على زر الشاشة الرئيسية لفتح الواجهة الأصلية.</string>
-    <string name="service_description">تجعل هذه الخدمة Orba الشاشة الرئيسية للتلفاز. ضغطة قصيرة على زر الشاشة الرئيسية: Orba. ضغطة طويلة: الواجهة الأصلية لـ Google TV أو Android TV. عندما تظهر الواجهة الأصلية من تلقاء نفسها (عند التشغيل أو عند الخروج من تطبيق) يحل Orba محلها. لا ترى الخدمة سوى زر الشاشة الرئيسية واسم التطبيق المعروض، ولا تقرأ محتوى الشاشة ولا تسجل أي شيء.</string>
+    <string name="service_description">تجعل هذه الخدمة Orba الشاشة الرئيسية للتلفاز. ضغطة قصيرة على زر الشاشة الرئيسية: Orba. ضغطة طويلة: الواجهة الأصلية لـ Google TV أو Android TV. عندما تظهر الواجهة الأصلية من تلقاء نفسها (عند التشغيل أو عند الخروج من تطبيق) يحل Orba محلها. تتلقى الخدمة أزرار جهاز التحكم لكنها لا تستجيب إلا لزر الشاشة الرئيسية، وترى اسم التطبيق المعروض، ولا تقرأ محتوى الشاشة ولا تسجل أي شيء.</string>
 
     <string name="code_langue" translatable="false">ar</string>
     <string name="paire">%1$s: %2$s</string>
@@ -73,4 +73,36 @@
     <string name="signal_1">ضعيفة</string>
     <string name="signal_2">متوسطة</string>
     <string name="signal_3">قوية</string>
+
+    <string name="heure">الساعة</string>
+    <string name="heure_24">نظام 24 ساعة</string>
+    <string name="heure_12">نظام 12 ساعة</string>
+
+    <string name="accueil_reglage">زر الشاشة الرئيسية</string>
+    <string name="etat_active">مفعّل</string>
+    <string name="etat_inactive">معطّل</string>
+    <string name="accueil_titre">فتح Orba بزر الشاشة الرئيسية؟</string>
+    <string name="accueil_texte">لا يتيح Google TV اختيار شاشة رئيسية أخرى. يمكن لـ Orba فعل ذلك عبر خدمة إمكانية الوصول «زر الشاشة الرئيسية ← Orba». هذه الخدمة اختيارية: من دونها يُفتح Orba كتطبيق عادي.\n\n<b>ما تراه الخدمة:</b> ضغطات أزرار جهاز التحكم التي يرسلها Android إليها (تتجاهل كل الأزرار ما عدا زر الشاشة الرئيسية ولا تحتفظ بأي سجل لها)، واسم التطبيق المعروض على الشاشة، للتعرّف على الشاشة الرئيسية الأصلية.\n\n<b>ما تفعله بها:</b> تفتح Orba بدلًا من الشاشة الرئيسية الأصلية، عند تشغيل التلفاز وعند الضغط على زر الشاشة الرئيسية. الضغط المطوّل على هذا الزر يفتح الشاشة الرئيسية الأصلية.\n\n<b>ما لا تفعله:</b> لا تقرأ محتوى الشاشة، ولا تسجّل شيئًا، ولا ترسل شيئًا. لا يملك Orba أي اتصال بالإنترنت.\n\nيمكنك إيقافها في أي وقت من الإعدادات &gt; النظام &gt; إمكانية الوصول.</string>
+    <string name="accueil_accepter">أوافق، افتح الإعدادات</string>
+    <string name="accueil_refuser">لا، شكرًا</string>
+    <string name="accueil_chemin">اختر «زر الشاشة الرئيسية ← Orba» من القائمة، ثم فعّلها.</string>
+
+    <string name="reprise_titre">استعادة إعداداتك؟</string>
+    <string name="reprise_texte">يوجد تطبيق Orba آخر مثبّت على هذا التلفاز. يمكن لـ Orba استعادة مفضّلاته وترتيب المربعات والتطبيقات المخفية والمظهر واللغة وباقي الإعدادات. يتم كل شيء على التلفاز: لا يُرسَل أي شيء إلى أي مكان.\n\nسيتعيّن عليك إعادة تفعيل زر الشاشة الرئيسية لهذا الـ Orba، ثم يمكنك إلغاء تثبيت القديم.</string>
+    <string name="reprise_oui">استعادة إعداداتي</string>
+    <string name="reprise_non">البدء من جديد</string>
+    <string name="reprise_menu">استعادة إعدادات Orba الأخرى</string>
+    <string name="msg_reprise_ok">تمت استعادة الإعدادات</string>
+    <string name="msg_reprise_ancienne">حدّث تطبيق Orba الآخر أولًا (الإصدار 3.13 أو أحدث)</string>
+    <string name="msg_reprise_echec">تعذّرت استعادة الإعدادات</string>
+
+    <string name="assistant_titre">%1$d/%2$d · %3$s</string>
+    <string name="assistant_continuer">متابعة</string>
+    <string name="assistant_favoris">المفضّلة (%1$d كحد أقصى)</string>
+
+    <string name="alerte_service_titre">تم إيقاف زر الشاشة الرئيسية</string>
+    <string name="alerte_service_texte">أوقف Android خدمة «زر الشاشة الرئيسية ← Orba». يحدث ذلك عند فرض إيقاف Orba (الإعدادات › التطبيقات، أدوات تنظيف الذاكرة)، أو عند فصل ذاكرة USB المثبّت عليها Orba، أو أحيانًا بعد تحديث. أعد تفعيلها ليبقى Orba شاشتك الرئيسية.</string>
+    <string name="alerte_service_reactiver">إعادة التفعيل</string>
+    <string name="alerte_service_plus_tard">لاحقًا</string>
+    <string name="alerte_service_jamais">عدم السؤال مجددًا</string>
 </resources>
