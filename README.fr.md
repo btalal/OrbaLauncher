@@ -27,7 +27,16 @@ recommandations, pas de bandeaux « À regarder ensuite ».
   <img src="docs/demo.gif" alt="Démonstration : changement de thème, navigation dans Orba et menu d'une tuile" width="800">
 </p>
 
-## Nouveautés de la version 3.12
+## Nouveautés de la version 3.13
+
+- **Assistant au premier lancement** (nouvelles installations) : langue, thème, favoris, touche Accueil.
+- **Touche Accueil** : un écran explique ce que voit le service et demande votre accord avant d'ouvrir les réglages
+  d'accessibilité. Si Android coupe le service (arrêt forcé, mise à jour), Orba le signale et propose de le réactiver.
+- **Reprise des réglages** d'une autre édition d'Orba (3.13 ou plus récente), directement sur la télé.
+- **Heure** au choix : automatique, 24 h ou 12 h.
+- Plus réactif au retour sur l'accueil, et installé dans la mémoire interne de la télé.
+
+## Version 3.12 : les langues
 
 - **5 langues** : l'espagnol, l'italien et l'arabe rejoignent le français et l'anglais. Orba suit la langue de la télé, ou
   celle choisie dans Réglages Orba → *Langue*. L'arabe est entièrement inversé, de droite à gauche.
@@ -214,7 +223,7 @@ Alexa, Play-Fi… Tout revient avec `tools\restore.ps1`.
 Aucun Gradle : l'APK est construit directement avec les outils du SDK Android en deux secondes.
 
 - Android SDK (build-tools et une plateforme récente) dans `%LOCALAPPDATA%\Android\Sdk`
-- Le JDK fourni avec Android Studio (`C:\Program Files\Android\Android Studio\jbr`)
+- Un JDK avec `javac` : celui d'Android Studio, ou un JDK 17 (le script le cherche)
 
 ```powershell
 .\build.ps1        # compile, assemble, aligne et signe -> orbalauncher.apk

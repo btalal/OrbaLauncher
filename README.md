@@ -26,7 +26,16 @@ Orba replaces the busy Google TV and Android TV home screen with a calm, readabl
   <img src="docs/demo.gif" alt="Demo: changing the theme, browsing Orba and opening a tile menu" width="800">
 </p>
 
-## New in version 3.12
+## New in version 3.13
+
+- **First-start assistant** (new installs): language, theme, favourites, Home key.
+- **Home key**: a screen explains what the service sees and asks for your consent before opening the accessibility
+  settings. If Android turns the service off (force stop, update), Orba tells you and offers to turn it back on.
+- **Bring over settings** from another edition of Orba (3.13 or later), on the TV itself.
+- **Time** format: automatic, 24-hour or 12-hour.
+- Snappier when you come back to the home screen, and installed in the TV's internal memory.
+
+## Version 3.12: languages
 
 - **5 languages**: Spanish, Italian and Arabic join English and French. Orba follows the TV's language, or the one you
   pick in Orba settings → *Language*. Arabic is fully mirrored, right to left.
@@ -209,7 +218,7 @@ Philips analytics, Google feedback, retail demo, Control4, Alexa, Play-Fi… Eve
 No Gradle: the APK is built directly with the Android SDK tools in a couple of seconds.
 
 - Android SDK (build-tools and a recent platform) in `%LOCALAPPDATA%\Android\Sdk`
-- The JDK bundled with Android Studio (`C:\Program Files\Android\Android Studio\jbr`)
+- A JDK that includes `javac`: the one bundled with Android Studio, or a JDK 17 (the script looks for it)
 
 ```powershell
 .\build.ps1        # compile, package, align and sign -> orbalauncher.apk
