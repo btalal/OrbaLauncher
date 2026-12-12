@@ -6,6 +6,11 @@ your tiles and settings are kept.
 
 ## [Unreleased]
 
+## [3.14.1] - 2026-12-12
+### Fixed
+- "Orba" theme: the focused choice in a window (settings, menus, first-start assistant) was cut at its edges by the
+  zoom. Choices now keep room for the zoom and glow, and the window title and text line up with them.
+
 ## [3.14] - 2026-12-12
 ### Changed
 - **The "Orba" theme is now the official Orba theme** (the original theme of OrbaTV for Android, the reference for
@@ -132,7 +137,8 @@ your tiles and settings are kept.
   animated waves), Wi-Fi and Settings icons, move and hide tiles, Home key shortcut through an accessibility
   service.
 
-[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.14...HEAD
+[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.14.1...HEAD
+[3.14.1]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.14.1
 [3.14]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.14
 [3.13]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.13
 [3.11.1]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.11.1

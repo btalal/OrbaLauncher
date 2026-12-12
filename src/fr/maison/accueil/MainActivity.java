@@ -864,8 +864,8 @@ public class MainActivity extends Activity {
         t.setSelected(true);
         LinearLayout.LayoutParams ttp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ttp.setMarginStart(dp(8));
-        ttp.setMarginEnd(dp(8));
+        ttp.setMarginStart(dp(Views.orba() ? 18 : 8));   // Orba : titre calé sur le bord des pilules
+        ttp.setMarginEnd(dp(Views.orba() ? 18 : 8));
         panneau.addView(t, ttp);
 
         View trait = new View(this);
@@ -877,7 +877,7 @@ public class MainActivity extends Activity {
         else trait.setBackground(new Views.Pastille());   // filet dégradé et glossy sous le titre
         panneau.addView(trait, tp);
 
-        float large = t.getPaint().measureText(titre) + dp(52);   // largeur utile : aucun libellé coupé, quelle que soit la langue
+        float large = t.getPaint().measureText(titre) + dp(Views.orba() ? 74 : 52);   // largeur utile : aucun libellé coupé, quelle que soit la langue
         if (texte != null) {
             // Texte d'explication : il prend la place disponible et défile ; les boutons restent toujours visibles.
             TextView corps = new TextView(this);
@@ -887,7 +887,7 @@ public class MainActivity extends Activity {
             corps.setTextColor(TEXTE);
             corps.setLineSpacing(dp(3), 1f);
             corps.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-            corps.setPaddingRelative(dp(8), dp(4), dp(8), dp(8));
+            corps.setPaddingRelative(dp(Views.orba() ? 18 : 8), dp(4), dp(Views.orba() ? 18 : 8), dp(8));
             ScrollView defil = new ScrollView(this);
             defil.setVerticalScrollBarEnabled(true);
             defil.setVerticalFadingEdgeEnabled(true);

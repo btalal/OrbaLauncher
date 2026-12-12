@@ -254,7 +254,8 @@ final class Views {
             super(c);
             this.police = police;
             this.couleur = couleur;
-            glow = px(c, 9);                     // marge réservée au halo : jamais rogné par la liste
+            // marge réservée au halo (et, en Orba, au zoom d'une pilule pleine largeur) : jamais rogné par la liste
+            glow = px(c, theme == ORBA ? 18 : 9);
             if (theme == ORBA) sp -= 2;          // pilule officielle : 15 sp (17 en arabe)
             setText(texte);
             setTypeface(police);
@@ -266,7 +267,7 @@ final class Views {
             setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);   // texte trop long : il défile au focus
             setMarqueeRepeatLimit(-1);
             setHorizontalFadingEdgeEnabled(true);
-            int h = Math.round(px(c, theme == ORBA ? 20 : 18) + glow), v = Math.round(px(c, theme == ORBA ? 11 : 12) + glow);
+            int h = Math.round(px(c, theme == ORBA ? 20 : 18) + glow), v = Math.round(theme == ORBA ? px(c, 20) : px(c, 12) + glow);
             setPaddingRelative(h, v, h, v);
             setFocusable(true);
             setClickable(true);
@@ -277,7 +278,8 @@ final class Views {
             float w = getWidth(), h = getHeight();
             if (w <= 0) return;
             float sx = getScrollX();             // le défilement du texte décale le canevas : le fond reste fixe
-            body.set(sx + glow, glow, sx + w - glow, h - glow);
+            float gy = theme == ORBA ? px(getContext(), 9) : glow;   // en hauteur, le zoom ne demande que quelques pixels
+            body.set(sx + glow, gy, sx + w - glow, h - gy);
             float f = Math.max(halo, eclat);
             if (theme == ORBA) {
                 // Pilule de verre sans contour : blanc 7 % → 20 % au focus, halo cyan diffus (×0,5 dans une fenêtre : ~5 dp)
@@ -342,7 +344,10 @@ final class Views {
             if (theme == ORBA) {                 // texte au focus : violet clair, en gras ; zoom ×1,06 en 170 ms
                 setTextColor(gain ? TEXTE_FOCUS : couleur);
                 setTypeface(gain && policeFocus != null ? policeFocus : police);
-                animate().scaleX(gain ? ZOOM_ORBA : 1f).scaleY(gain ? ZOOM_ORBA : 1f).setDuration(DUREE_ORBA)
+                // Zoom borné pour que pilule + halo restent dans la largeur de la vue : aucun débordement, même très large
+                float demi = getWidth() / 2f, bord = demi - glow + px(getContext(), 6);
+                float z = bord > 0 ? Math.max(1f, Math.min(ZOOM_ORBA, demi / bord)) : 1f;
+                animate().scaleX(gain ? z : 1f).scaleY(gain ? z : 1f).setDuration(DUREE_ORBA)
                         .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
                 return;
             }
