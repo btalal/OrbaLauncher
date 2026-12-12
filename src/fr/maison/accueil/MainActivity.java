@@ -195,15 +195,23 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("accueil", MODE_PRIVATE);
         rtl = Langue.rtl(this);
-        Views.theme = Math.max(0, Math.min(2, prefs.getInt("theme", Views.GLOSSY)));   // Réglages Orba > Thème
+        if (!prefs.contains("theme")) {
+            // Thème par défaut = Orba (thème officiel) pour une nouvelle installation. Jusqu'à la 3.13, Glossy était le
+            // défaut et n'était jamais enregistré tant qu'on ne changeait pas de thème : une Orba déjà installée
+            // (« init » présent) garde donc Glossy, ce qu'elle affichait. Le thème est désormais toujours enregistré.
+            prefs.edit().putInt("theme", prefs.getBoolean("init", false) ? Views.GLOSSY : Views.ORBA).apply();
+        }
+        Views.theme = Math.max(0, Math.min(2, prefs.getInt("theme", Views.ORBA)));   // Réglages Orba > Thème
         interFin = police("inter-300.ttf");          // heure et date : Inter (choisie au début du projet)
         if (Views.oled()) {                          // thème OLED : Inter partout, comme OrbaTV
             gras = police("inter-500.ttf");
             moyen = police("inter-500.ttf");
         } else {
             gras = police("montserrat-800.ttf");     // titres : Montserrat ExtraBold (police du logo)
-            moyen = police("montserrat-600.ttf");    // noms d'applis, section, menus : Montserrat SemiBold
+            // thème Orba officiel : textes en Montserrat Medium ; Glossy : Montserrat SemiBold
+            moyen = police(Views.orba() ? "montserrat-500.ttf" : "montserrat-600.ttf");
         }
+        Views.policeFocus = gras;                    // texte au focus du thème Orba : gras
         if (!prefs.getBoolean("init", false)) {
             // Toute première ouverture : l'assistant se lance (une mise à jour d'une ancienne Orba, elle, a déjà « init »)
             Set<String> m = new HashSet<>();
@@ -390,11 +398,16 @@ public class MainActivity extends Activity {
         section.setIncludeFontPadding(false);
         LinearLayout.LayoutParams stp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (Views.theme == Views.ORBA) {     // thème Orba : titre sobre d'origine
-            section.setText(R.string.vos_applications);
-            section.setTextSize(TypedValue.COMPLEX_UNIT_SP, rtl ? 19 : 17);
-            section.setTextColor(TEXTE_DOUX);
-            if (!rtl) section.setLetterSpacing(0.02f);
+        if (Views.orba()) {     // thème Orba officiel : pastille ronde cyan 9 dp, 8 dp d'écart, capitales cyan 11 sp grasses
+            View pastilleSection = new View(this);
+            pastilleSection.setBackground(new Views.Pastille());
+            titreSection.addView(pastilleSection, new LinearLayout.LayoutParams(dp(9), dp(9)));
+            section.setText(getString(R.string.vos_applications).toUpperCase(Locale.getDefault()));
+            section.setTypeface(gras);
+            section.setTextSize(TypedValue.COMPLEX_UNIT_SP, rtl ? 14 : 11);   // l'arabe n'a pas de capitales
+            section.setTextColor(CYAN);
+            if (!rtl) section.setLetterSpacing(1.5f / 11f);                  // 1,5 sp
+            stp.setMarginStart(dp(8));
         } else {
             View pastilleSection = new View(this);
             pastilleSection.setBackground(new Views.Pastille());
@@ -856,11 +869,12 @@ public class MainActivity extends Activity {
         panneau.addView(t, ttp);
 
         View trait = new View(this);
-        trait.setBackground(new Views.Pastille());   // filet dégradé et glossy sous le titre
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(dp(44), dp(4));
         tp.topMargin = dp(10);
         tp.bottomMargin = dp(8);
         tp.setMarginStart(dp(8));
+        if (Views.orba()) { tp.height = dp(4); tp.topMargin = dp(6); tp.bottomMargin = dp(6); }   // thème officiel : pas de filet sous le titre
+        else trait.setBackground(new Views.Pastille());   // filet dégradé et glossy sous le titre
         panneau.addView(trait, tp);
 
         float large = t.getPaint().measureText(titre) + dp(52);   // largeur utile : aucun libellé coupé, quelle que soit la langue
@@ -1594,6 +1608,7 @@ public class MainActivity extends Activity {
         float focus = 0f;
         long debutDefil;
         ValueAnimator anim;
+        boolean verreTuile;
 
         Tile(Context c, App a) { this(c, a, false); }
 
@@ -1607,6 +1622,7 @@ public class MainActivity extends Activity {
             setContentDescription(a.label);
             setOutlineProvider(null);       // pas d'ombre système quand on la passe au premier plan
             fond.setColor(Views.oled() && a.fond == TUILE ? 0xFF17171B : a.fond);
+            verreTuile = Views.orba() && a.fond == TUILE;   // thème Orba : icône sur verre blanc 7 % / 20 %, sans contour
             lueur.setColor(haloCyan ? Views.accent() : a.halo);
             contour.setStyle(Paint.Style.STROKE);
             contour.setStrokeWidth(dp(2.5f));
@@ -1642,12 +1658,13 @@ public class MainActivity extends Activity {
             super.onFocusChanged(gain, dir, prev);
             if (anim != null) anim.cancel();
             anim = ValueAnimator.ofFloat(focus, gain ? 1f : 0f);
-            anim.setDuration(Views.theme == Views.ORBA ? 200 : 140);   // zoom vif de la charte (~140 ms)
+            anim.setDuration(Views.orba() ? Views.DUREE_ORBA : 140);   // Orba : 170 ms ; Glossy / OLED : 140 ms
             anim.setInterpolator(new DecelerateInterpolator());
+            final float zoom = Views.orba() ? Views.ZOOM_ORBA - 1f : 0.10f;   // Orba : ×1,06
             anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
                 @Override public void onAnimationUpdate(ValueAnimator va) {
                     focus = (Float) va.getAnimatedValue();
-                    float s = 1f + 0.10f * focus;   // comme le premier effet
+                    float s = 1f + zoom * focus;
                     setScaleX(s); setScaleY(s);
                     invalidate();
                 }
@@ -1677,7 +1694,10 @@ public class MainActivity extends Activity {
 
         @Override protected void onDraw(Canvas c) {
             // 1. Halo lumineux (couleur de l'appli, ou dégradé Orba) qui respire doucement tant que la tuile est choisie.
-            if (focus > 0.01f) {
+            if (focus > 0.01f && Views.orba()) {
+                // Thème Orba : halo diffus de 20 anneaux (~18 dp) à la couleur dominante du logo (ou cyan)
+                Views.halo20(c, carte, rayon, dp(18), focus, haloCyan ? CYAN : app.halo, lueur, tmp);
+            } else if (focus > 0.01f) {
                 if (Views.glossy()) {
                     float souffle = Views.souffle();
                     float ext = marge * (0.82f + 0.18f * souffle);
@@ -1690,6 +1710,9 @@ public class MainActivity extends Activity {
             // 2. Tuile et logo d'origine.
             c.save();
             c.clipPath(clip);
+            if (verreTuile) {
+                fond.setColor(Views.melange(Views.VERRE_REPOS, Views.VERRE_FOCUS, focus));
+            }
             c.drawRect(carte, fond);
             if (app == plus) {
                 float s = carte.height() * 0.18f;
@@ -1717,8 +1740,10 @@ public class MainActivity extends Activity {
                 d.draw(c);
             }
             // 3. Les tuiles non choisies sont légèrement atténuées ; la tuile choisie reçoit le reflet glossy.
-            voile.setAlpha(Math.round((1f - focus) * 80f));
-            c.drawRect(carte, voile);
+            if (!Views.orba()) {             // thème Orba : aucune atténuation (verre seul)
+                voile.setAlpha(Math.round((1f - focus) * 80f));
+                c.drawRect(carte, voile);
+            }
             if (focus > 0.01f && Views.theme != Views.ORBA) Views.reflet(c, carte, rayon, Math.round((Views.oled() ? 0x16 : 0x2C) * focus), brillance);
             c.restore();
             // Glossy : filet « verre » blanc → cyan ; OLED : filet ambre net ; Orba : aucun filet
@@ -1729,6 +1754,7 @@ public class MainActivity extends Activity {
 
             // 4. Nom de l'appli sous la tuile choisie. Trop long : il défile (400 ms d'attente, 45 dp/s, sans fin).
             if (focus > 0.01f && !dansDock) {
+                if (Views.orba()) { nom.setColor(Views.TEXTE_FOCUS); nom.setTypeface(gras); }   // texte au focus : violet clair, gras
                 nom.setAlpha(Math.round(focus * 255));
                 String txt = app.label;
                 float max = getWidth() - dp(8), lw = nom.measureText(txt), y = carte.bottom + dp(24);
@@ -1784,10 +1810,11 @@ public class MainActivity extends Activity {
             super.onFocusChanged(gain, dir, prev);
             if (anim != null) anim.cancel();
             anim = ValueAnimator.ofFloat(focus, gain ? 1f : 0f);
-            anim.setDuration(160);
+            anim.setDuration(Views.orba() ? Views.DUREE_ORBA : 160);
             anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
                 @Override public void onAnimationUpdate(ValueAnimator va) {
                     focus = (Float) va.getAnimatedValue();
+                    if (Views.orba()) { float s = 1f + (Views.ZOOM_ORBA - 1f) * focus; setScaleX(s); setScaleY(s); }
                     invalidate();
                 }
             });
@@ -1796,6 +1823,7 @@ public class MainActivity extends Activity {
 
         /** Couleur de l'icône : gris-bleu clair au repos, blanc quand sélectionnée. */
         protected int couleurIcone() {
+            if (Views.orba()) return focus > 0.5f ? Views.TEXTE_FOCUS : TEXTE;
             return focus > 0.5f ? Color.WHITE : TEXTE;
         }
 
@@ -1806,8 +1834,15 @@ public class MainActivity extends Activity {
         @Override protected void onDraw(Canvas c) {
             // Halo dessiné hors du bouton : le parent ne le rogne pas (voir setClipChildren dans l'en-tête)
             float cx = getWidth() / 2f, cy = getHeight() / 2f, r = Math.min(getWidth(), getHeight()) / 2f - dp(1.5f);
-            if (focus > 0.01f && !Views.glossy()) {
-                // Orba : disque bleu nuit cerclé de cyan ; OLED : disque sombre cerclé d'ambre (net, sans flou)
+            if (focus > 0.01f && Views.orba()) {
+                // Thème Orba : disque de verre blanc 20 % sans contour, halo cyan diffus (~10 dp)
+                rond.set(cx - r, cy - r, cx + r, cy + r);
+                Views.halo20(c, rond, r, dp(10), focus, CYAN, halo, tmp);
+                disque.setShader(null);
+                disque.setColor(Views.melange(0x00FFFFFF, Views.VERRE_FOCUS, focus));
+                c.drawCircle(cx, cy, r, disque);
+            } else if (focus > 0.01f && !Views.glossy()) {
+                // OLED : disque cerclé de cyan ; OLED : disque sombre cerclé d'ambre (net, sans flou)
                 disque.setShader(null);
                 disque.setColor(Views.oled() ? 0xFF1C1C21 : 0xFF15245A);
                 disque.setAlpha(Math.round(focus * 255));
@@ -1985,9 +2020,15 @@ public class MainActivity extends Activity {
         private final float densite;
         private boolean running;
         private int mode = 0;               // 0 = vagues animées, 1 = vagues fixes, 2 = noir pur (OLED)
+        // Thème Orba officiel : image orba_bg recadrée plein écran + voile vertical #66030920 → #B3030920
+        private android.graphics.Bitmap image;
+        private final Paint pImage = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private final Paint pVoile = new Paint(Paint.DITHER_FLAG);
+        private final Rect src = new Rect();
+        private final RectF dst = new RectF();
         private float attenuation = 1f;     // < 1 : vagues plus discrètes (écran de veille)
 
-        void setMode(int m) { mode = m; invalidate(); if (running && m != 0) removeCallbacks(tick); else if (running) post(tick); }
+        void setMode(int m) { mode = m; invalidate(); if (running && (m != 0 || Views.orba())) removeCallbacks(tick); else if (running) post(tick); }
         void setAttenuation(float a) { attenuation = a; }
 
         // base (hauteur), amplitude, fréquence, vitesse, phase, opacité de chaque vague
@@ -2000,7 +2041,7 @@ public class MainActivity extends Activity {
         private final Runnable tick = new Runnable() {
             @Override public void run() {
                 invalidate();
-                if (running && mode == 0) postDelayed(this, 40);   // ~25 images/s, mouvement lent et fluide
+                if (running && mode == 0 && !Views.orba()) postDelayed(this, 40);   // ~25 images/s ; le fond officiel est fixe
             }
         };
 
@@ -2020,6 +2061,17 @@ public class MainActivity extends Activity {
         void stop()  { running = false; removeCallbacks(tick); }
 
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            if (Views.orba()) {
+                if (image == null) image = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.orba_bg);
+                if (image != null) {             // recadrage « Crop » centré, sans déformation
+                    float k = Math.max(w / (float) image.getWidth(), h / (float) image.getHeight());
+                    float sw = w / k, sh = h / k;
+                    int x = Math.round((image.getWidth() - sw) / 2f), y = Math.round((image.getHeight() - sh) / 2f);
+                    src.set(x, y, x + Math.round(sw), y + Math.round(sh));
+                    dst.set(0, 0, w, h);
+                }
+                pVoile.setShader(new LinearGradient(0, 0, 0, h, 0x66030920, 0xB3030920, Shader.TileMode.CLAMP));
+            }
             fond.setShader(new LinearGradient(0, 0, 0, h, NUIT_CLAIR, NUIT, Shader.TileMode.CLAMP));
             halo.setShader(new RadialGradient(w * 0.88f, -h * 0.1f, w * 0.55f, 0x262A5BFF, 0x002A5BFF, Shader.TileMode.CLAMP));
             for (int i = 0; i < vague.length; i++) {
@@ -2034,6 +2086,13 @@ public class MainActivity extends Activity {
             float t = mode == 0 ? (SystemClock.uptimeMillis() - t0) / 1000f : 0f;
             float W = getWidth(), H = getHeight();
             if (mode == 2) { c.drawColor(Views.oled() ? Views.OLED_FOND : Color.BLACK); return; }   // noir pur : pixels OLED éteints
+            if (Views.orba()) {
+                c.drawColor(Views.BG0);
+                if (image != null) c.drawBitmap(image, src, dst, pImage);
+                c.drawRect(0, 0, W, H, pVoile);
+                if (attenuation < 1f) c.drawColor(Color.argb(Math.round(255 * (1f - attenuation) * 0.6f), 3, 9, 32));   // veille : plus sombre
+                return;
+            }
             c.drawRect(0, 0, W, H, fond);
             c.save();
             c.translate(W * 0.03f * (float) Math.sin(t * 0.05), 0);   // la lueur dérive doucement

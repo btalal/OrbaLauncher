@@ -26,8 +26,8 @@
 
     <string name="reglages_orba">إعدادات Orba</string>
     <string name="theme">المظهر</string>
-    <string name="theme_orba">‏Orba (بسيط)</string>
-    <string name="theme_glossy">‏Glossy (زجاج وهالة OrbaTV)</string>
+    <string name="theme_orba">‏Orba (رسمي، مثل OrbaTV)</string>
+    <string name="theme_glossy">‏Glossy (زجاج لامع وهالة نابضة)</string>
     <string name="theme_oled">‏OLED (أسود عميق، كهرماني)</string>
     <string name="langue">اللغة</string>
     <string name="langue_auto">تلقائية</string>

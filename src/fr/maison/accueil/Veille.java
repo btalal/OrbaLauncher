@@ -31,7 +31,7 @@ final class Veille {
     /** Vue complète de la veille : vagues atténuées + logo, heure et date animés. */
     static FrameLayout creer(Context c) {
         // Le thème choisi dans les réglages (la veille peut démarrer dans un processus neuf ou comme économiseur Android)
-        Views.theme = Math.max(0, Math.min(2, c.getSharedPreferences("accueil", Context.MODE_PRIVATE).getInt("theme", Views.GLOSSY)));
+        Views.theme = Math.max(0, Math.min(2, c.getSharedPreferences("accueil", Context.MODE_PRIVATE).getInt("theme", Views.ORBA)));
         FrameLayout racine = new FrameLayout(c);
         racine.setBackgroundColor(Views.fond());
         racine.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);   // positions calculées depuis la gauche, aussi en arabe

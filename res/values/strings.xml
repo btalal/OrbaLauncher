@@ -28,8 +28,8 @@
 
     <string name="reglages_orba">Orba settings</string>
     <string name="theme">Theme</string>
-    <string name="theme_orba">Orba (plain)</string>
-    <string name="theme_glossy">Glossy (OrbaTV glass and glow)</string>
+    <string name="theme_orba">Orba (official, like OrbaTV)</string>
+    <string name="theme_glossy">Glossy (shiny glass, breathing glow)</string>
     <string name="theme_oled">OLED (deep black, amber)</string>
     <string name="langue">Language</string>
     <string name="langue_auto">Automatic</string>

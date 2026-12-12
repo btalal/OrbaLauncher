@@ -6,6 +6,16 @@ your tiles and settings are kept.
 
 ## [Unreleased]
 
+## [3.14] - 2026-12-12
+### Changed
+- **The "Orba" theme is now the official Orba theme** (the original theme of OrbaTV for Android, the reference for
+  every Orba app): official ribbon background with its veil, glass tiles and buttons with no border (white 7 % → 20 %
+  when selected), ×1.06 zoom in 170 ms, soft 20-ring glow in the app's own colour, focused text in light violet and bold,
+  15 sp pills, windows `#F2050C26` with 26 dp corners, section title with a round cyan dot.
+  Glossy and OLED are unchanged. Theme names updated in the 5 languages.
+- **"Orba" is now the default theme** for a new installation. An Orba already installed keeps the theme it was showing
+  (Glossy, the former default, unless another one was chosen); the chosen theme is now always saved.
+
 ## [3.13] - 2026-12-07
 ### Added
 - **Home key turned off?** Android silently turns the *Home key → Orba* service off when Orba is force-stopped
@@ -122,7 +132,8 @@ your tiles and settings are kept.
   animated waves), Wi-Fi and Settings icons, move and hide tiles, Home key shortcut through an accessibility
   service.
 
-[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.13...HEAD
+[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.14...HEAD
+[3.14]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.14
 [3.13]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.13
 [3.11.1]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.11.1
 [3.11]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.11

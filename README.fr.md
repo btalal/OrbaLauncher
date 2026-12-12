@@ -27,6 +27,12 @@ recommandations, pas de bandeaux « À regarder ensuite ».
   <img src="docs/demo.gif" alt="Démonstration : changement de thème, navigation dans Orba et menu d'une tuile" width="800">
 </p>
 
+## Nouveautés de la version 3.14
+
+- **Le thème « Orba » devient le thème officiel des applis Orba**, comme OrbaTV : fond à rubans, tuiles en verre
+  sans contour, halo doux à la couleur de chaque appli, texte lavande au focus. C'est le **thème par défaut des
+  nouvelles installations** ; une Orba déjà installée garde son thème (Réglages Orba → *Thème* pour changer).
+
 ## Nouveautés de la version 3.13
 
 - **Assistant au premier lancement** (nouvelles installations) : langue, thème, favoris, touche Accueil.
@@ -50,8 +56,8 @@ recommandations, pas de bandeaux « À regarder ensuite ».
 
 Trois styles, dans Réglages Orba → *Thème*, appliqués tout de suite (l'écran de veille suit) :
 
-- **Orba** : le style sobre d'origine.
-- **Glossy** (par défaut) : verre translucide, reflets et halo cyan → violet qui respire doucement.
+- **Orba** (par défaut depuis la 3.14) : le thème officiel des applis Orba, comme OrbaTV : fond à rubans, verre sans contour, halo diffus à la couleur de l'appli, texte lavande au focus.
+- **Glossy** : verre translucide, reflets et halo cyan → violet qui respire doucement (défaut jusqu'à la 3.13 ; une Orba déjà installée le garde).
 - **OLED** : noir profond et ambre, sans vagues.
 
 Les noms d'applis trop longs défilent au lieu d'être coupés.

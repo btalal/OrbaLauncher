@@ -26,8 +26,8 @@
 
     <string name="reglages_orba">Impostazioni di Orba</string>
     <string name="theme">Tema</string>
-    <string name="theme_orba">Orba (sobrio)</string>
-    <string name="theme_glossy">Glossy (vetro e alone OrbaTV)</string>
+    <string name="theme_orba">Orba (ufficiale, come OrbaTV)</string>
+    <string name="theme_glossy">Glossy (vetro lucido, alone che respira)</string>
     <string name="theme_oled">OLED (nero profondo, ambra)</string>
     <string name="langue">Lingua</string>
     <string name="langue_auto">Automatica</string>

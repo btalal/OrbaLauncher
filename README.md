@@ -26,6 +26,12 @@ Orba replaces the busy Google TV and Android TV home screen with a calm, readabl
   <img src="docs/demo.gif" alt="Demo: changing the theme, browsing Orba and opening a tile menu" width="800">
 </p>
 
+## New in version 3.14
+
+- **The "Orba" theme is now the official Orba look**, the same as OrbaTV: ribbon background, borderless glass tiles,
+  a soft glow in each app's colour, lavender text on focus. It is the **default theme for new installations**;
+  an Orba already installed keeps the theme it had (Orba settings → *Theme* to switch).
+
 ## New in version 3.13
 
 - **First-start assistant** (new installs): language, theme, favourites, Home key.
@@ -49,8 +55,8 @@ Orba replaces the busy Google TV and Android TV home screen with a calm, readabl
 
 Three looks, in Orba settings → *Theme*, applied at once (the screensaver follows):
 
-- **Orba**: the plain original look.
-- **Glossy** (default): translucent glass, glossy highlights and a cyan-to-violet glow that gently breathes.
+- **Orba** (default from 3.14): the official look of every Orba app, like OrbaTV: ribbon background, borderless glass, soft glow in the app's colour, lavender text on focus.
+- **Glossy**: translucent glass, glossy highlights and a cyan-to-violet glow that gently breathes (default up to 3.13; an Orba already installed keeps it).
 - **OLED**: deep black and amber, without waves.
 
 Long app names scroll instead of being cut.
