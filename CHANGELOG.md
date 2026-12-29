@@ -6,6 +6,10 @@ your tiles and settings are kept.
 
 ## [Unreleased]
 
+## [3.14.3] - 2026-12-29
+### Fixed
+- App icon no longer sits on a white plate on Android 8+ and Google TV (adaptive icon: the Orba ring on midnight blue).
+
 ## [3.14.2] - 2026-12-20
 ### Changed
 - New Orba icon and logo: the ring now has a transparent centre. Nothing else changes.
