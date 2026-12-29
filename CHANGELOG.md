@@ -6,6 +6,10 @@ your tiles and settings are kept.
 
 ## [Unreleased]
 
+## [3.14.2] - 2026-12-20
+### Changed
+- New Orba icon and logo: the ring now has a transparent centre. Nothing else changes.
+
 ## [3.14.1] - 2026-12-12
 ### Fixed
 - "Orba" theme: the focused choice in a window (settings, menus, first-start assistant) was cut at its edges by the
@@ -137,7 +141,8 @@ your tiles and settings are kept.
   animated waves), Wi-Fi and Settings icons, move and hide tiles, Home key shortcut through an accessibility
   service.
 
-[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.14.1...HEAD
+[Unreleased]: https://github.com/btalal/OrbaLauncher/compare/v3.14.2...HEAD
+[3.14.2]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.14.2
 [3.14.1]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.14.1
 [3.14]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.14
 [3.13]: https://github.com/btalal/OrbaLauncher/releases/tag/v3.13
