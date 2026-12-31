@@ -116,11 +116,11 @@ streaming déjà installées.
 ### Écran de veille animé
 Après quelques minutes sans toucher la télécommande, Orba affiche son écran de veille : **l'anneau du logo
 tourne lentement en pulsant**, avec l'heure et la date en dessous, et l'ensemble **dérive doucement sur tout
-l'écran** au-dessus des vagues atténuées. Rien ne reste au même endroit : idéal pour les écrans **OLED**.
+l'écran** au-dessus du fond atténué. Rien ne reste au même endroit : idéal pour les écrans **OLED**.
 N'importe quelle touche revient à l'accueil (le volume reste utilisable pendant la veille).
 
 <p align="center">
-  <img src="docs/capture-veille.png" alt="L'écran de veille d'Orba : anneau du logo, heure et date sur fond de vagues" width="900">
+  <img src="docs/capture-veille.png" alt="L'écran de veille d'Orba : anneau du logo, heure et date sur les rubans Orba" width="900">
 </p>
 
 L'écran de veille est aussi déclaré comme **économiseur d'écran Android** (nom : *Orba*), que la télé

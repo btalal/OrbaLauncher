@@ -23,7 +23,7 @@ Orba replaces the busy Google TV and Android TV home screen with a calm, readabl
 **your apps**, nothing else. No ads, no recommendations, no "Watch next" rows.
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Demo: changing the theme, browsing Orba and opening a tile menu" width="800">
+  <img src="docs/en/demo.gif" alt="Demo: changing the theme, browsing Orba and opening a tile menu" width="800">
 </p>
 
 ## New in version 3.15
@@ -56,7 +56,7 @@ Orba replaces the busy Google TV and Android TV home screen with a calm, readabl
   pick in Orba settings → *Language*. Arabic is fully mirrored, right to left.
 
 <p align="center">
-  <img src="docs/capture-langues.png" alt="Orba settings: choosing the language" width="440">
+  <img src="docs/en/capture-langues.png" alt="Orba settings: choosing the language" width="440">
   <img src="docs/capture-arabe.png" alt="Orba in Arabic, mirrored right to left" width="440">
 </p>
 
@@ -71,9 +71,9 @@ Three looks, in Orba settings → *Theme*, applied at once (the screensaver foll
 Long app names scroll instead of being cut.
 
 <p align="center">
-  <img src="docs/capture-theme-orba.png" alt="Orba theme" width="290">
-  <img src="docs/capture-theme-glossy.png" alt="Glossy theme" width="290">
-  <img src="docs/capture-theme-oled.png" alt="OLED theme" width="290">
+  <img src="docs/en/capture-theme-orba.png" alt="Orba theme" width="290">
+  <img src="docs/en/capture-theme-glossy.png" alt="Glossy theme" width="290">
+  <img src="docs/en/capture-theme-oled.png" alt="OLED theme" width="290">
 </p>
 
 ## Version 3.10
@@ -112,11 +112,11 @@ dock. On first start the dock is filled with the big streaming apps you already 
 ### Animated screensaver
 After a few minutes without touching the remote, Orba shows its screensaver: **the logo ring slowly spins
 and pulses**, with the time and date below it, and the whole group **drifts gently across the screen** above
-dimmed waves. Nothing stays in place, which makes it ideal for **OLED** screens. Any key returns to the home
+the dimmed background. Nothing stays in place, which makes it ideal for **OLED** screens. Any key returns to the home
 screen (volume keys keep working during the screensaver).
 
 <p align="center">
-  <img src="docs/capture-veille.png" alt="Orba screensaver: logo ring, time and date over the waves" width="900">
+  <img src="docs/en/capture-veille.png" alt="Orba screensaver: logo ring, time and date over the Orba ribbons" width="900">
 </p>
 
 The screensaver is also registered as an **Android screensaver** (named *Orba*), so the TV can use it
