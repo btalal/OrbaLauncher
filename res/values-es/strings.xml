@@ -33,6 +33,7 @@
     <string name="langue_auto">Automático</string>
     <string name="tuiles_par_ligne">Iconos por fila</string>
     <string name="fond">Fondo</string>
+    <string name="fond_officiel">Cintas Orba</string>
     <string name="fond_anime">Ondas animadas</string>
     <string name="fond_fixe">Ondas fijas</string>
     <string name="fond_noir">Negro puro (OLED)</string>
@@ -102,4 +103,24 @@
     <string name="alerte_service_reactiver">Volver a activar</string>
     <string name="alerte_service_plus_tard">Más tarde</string>
     <string name="alerte_service_jamais">No volver a preguntar</string>
+
+    <!-- 3.15 -->
+    <string name="protection_oled">Protección OLED</string>
+    <string name="nuit">Modo noche</string>
+    <string name="nuit_non">desactivado</string>
+    <string name="nuit_plage">de %1$s a %2$s</string>
+    <string name="sauvegarde_menu">Guardar o restaurar los ajustes…</string>
+    <string name="sauvegarde_titre">Copia de los ajustes</string>
+    <string name="sauvegarde_texte">Orba guarda tus favoritos, el orden de los iconos, las aplicaciones ocultas y los ajustes en el archivo «orba-reglages.json» de la carpeta Descargas › Orba. Nada sale de la tele.\n\nSi desinstalas Orba, abre después este archivo con un gestor de archivos (OrbaFiles, por ejemplo) y elige Orba. Guarda una copia en una memoria USB antes de restablecer la tele.</string>
+    <string name="sauvegarde_creer">Guardar ahora</string>
+    <string name="sauvegarde_restaurer">Restaurar la copia</string>
+    <string name="msg_sauvegarde_ok">Ajustes guardados en Descargas › Orba</string>
+    <string name="msg_sauvegarde_echec">No se ha podido guardar la copia</string>
+    <string name="msg_sauvegarde_absente">Orba no ve ninguna copia. Si el archivo existe, ábrelo con un gestor de archivos.</string>
+    <string name="restaurer_ouvrir">Restaurar en Orba</string>
+    <string name="restaurer_titre">¿Restaurar esta copia?</string>
+    <string name="restaurer_texte">Los favoritos, el orden, las aplicaciones ocultas y los ajustes actuales se sustituirán por los de la copia.</string>
+    <string name="restaurer_oui">Restaurar</string>
+    <string name="restaurer_non">Cancelar</string>
+    <string name="msg_fichier_invalide">Este archivo no es una copia de Orba</string>
 </resources>

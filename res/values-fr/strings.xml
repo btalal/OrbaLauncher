@@ -33,6 +33,7 @@
     <string name="langue_auto">Automatique</string>
     <string name="tuiles_par_ligne">Tuiles par ligne</string>
     <string name="fond">Fond</string>
+    <string name="fond_officiel">Rubans Orba</string>
     <string name="fond_anime">Vagues animées</string>
     <string name="fond_fixe">Vagues fixes</string>
     <string name="fond_noir">Noir pur (OLED)</string>
@@ -101,4 +102,24 @@
     <string name="alerte_service_reactiver">Réactiver</string>
     <string name="alerte_service_plus_tard">Plus tard</string>
     <string name="alerte_service_jamais">Ne plus demander</string>
+
+    <!-- 3.15 -->
+    <string name="protection_oled">Protection OLED</string>
+    <string name="nuit">Mode nuit</string>
+    <string name="nuit_non">désactivé</string>
+    <string name="nuit_plage">de %1$s à %2$s</string>
+    <string name="sauvegarde_menu">Sauvegarder ou restaurer les réglages…</string>
+    <string name="sauvegarde_titre">Sauvegarde des réglages</string>
+    <string name="sauvegarde_texte">Orba enregistre vos favoris, l\'ordre des tuiles, les applis masquées et vos réglages dans le fichier « orba-reglages.json » du dossier Téléchargements › Orba. Rien ne sort de la télé.\n\nAprès une désinstallation d\'Orba, ouvrez ce fichier avec un gestionnaire de fichiers (OrbaFiles par exemple) et choisissez Orba. Gardez-en une copie sur une clé USB avant de réinitialiser la télé.</string>
+    <string name="sauvegarde_creer">Sauvegarder maintenant</string>
+    <string name="sauvegarde_restaurer">Restaurer la sauvegarde</string>
+    <string name="msg_sauvegarde_ok">Réglages enregistrés dans Téléchargements › Orba</string>
+    <string name="msg_sauvegarde_echec">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="msg_sauvegarde_absente">Aucune sauvegarde visible par Orba. Si le fichier existe, ouvrez-le avec un gestionnaire de fichiers.</string>
+    <string name="restaurer_ouvrir">Restaurer dans Orba</string>
+    <string name="restaurer_titre">Restaurer cette sauvegarde ?</string>
+    <string name="restaurer_texte">Vos favoris, l\'ordre des tuiles, les applis masquées et les réglages actuels seront remplacés par ceux de la sauvegarde.</string>
+    <string name="restaurer_oui">Restaurer</string>
+    <string name="restaurer_non">Annuler</string>
+    <string name="msg_fichier_invalide">Ce fichier n\'est pas une sauvegarde d\'Orba</string>
 </resources>

@@ -117,6 +117,8 @@ public class ToucheAccueilService extends AccessibilityService {
         String cls = String.valueOf(e.getClassName());
 
         if (estLauncherOrigine(pkg)) {
+            // Paramètres rapides de Google TV : même paquet que l'accueil Google, mais ce n'est pas l'accueil (ticket n° 1).
+            if (cls.startsWith(pkg + ".dashboard.")) return;   // DashboardActivity, ou DashboardHandler sur Android 16
             if (!cls.startsWith(pkg) && !cls.contains("Home") && !cls.contains("Main") && !cls.contains("Launcher")) return;
             pkgAffiche = pkg;
             if (!accueilOrigineVoulu) remplacer();

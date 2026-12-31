@@ -27,6 +27,15 @@ recommandations, pas de bandeaux « À regarder ensuite ».
   <img src="docs/demo.gif" alt="Démonstration : changement de thème, navigation dans Orba et menu d'une tuile" width="800">
 </p>
 
+## Nouveautés de la version 3.15
+
+- **Paramètres rapides de Google TV** : Orba ne les ferme plus quand le service « Touche Accueil » est actif.
+- **Sauvegarde des réglages** (Android 10 et plus) : favoris, ordre, applis masquées et réglages dans
+  `Téléchargements/Orba/orba-reglages.json`. Après une désinstallation, ouvrez ce fichier avec un gestionnaire de fichiers.
+- **Touches 1 à 4** de la télécommande : ouvrent le favori correspondant quand Orba est à l'écran.
+- **Mode nuit** : image plus sombre et plus chaude, de l'heure choisie jusqu'à 7 h (désactivé par défaut).
+- **Protection OLED** : après 3 minutes sans touche, l'accueil s'assombrit et la grille se décale chaque minute.
+
 ## Nouveautés de la version 3.14
 
 - **Le thème « Orba » devient le thème officiel des applis Orba**, comme OrbaTV : fond à rubans, tuiles en verre
@@ -128,7 +137,7 @@ Chaque choix s'applique tout de suite :
 | Thème | Orba · Glossy · OLED |
 | Langue | Automatique · Français · English · Español · Italiano · العربية |
 | Tuiles par ligne | 4, 5, 6 ou 7 |
-| Fond | Vagues animées · Vagues fixes · Noir pur (OLED) |
+| Fond | Rubans Orba (thème Orba) · Vagues animées · Vagues fixes · Noir pur (OLED) |
 | Halo de sélection | Couleur de l'appli · Cyan Orba |
 | Écran de veille | Désactivé · après 5, 10, 20 ou 30 min |
 | Voir l'écran de veille | Aperçu immédiat |

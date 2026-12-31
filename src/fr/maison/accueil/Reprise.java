@@ -30,6 +30,29 @@ final class Reprise {
     /** Réglages propres à chaque installation : jamais repris (l'accord pour la touche Accueil se donne dans chaque appli). */
     private static final List<String> PROPRES = Arrays.asList("accord_accueil", "assistant", "dernier_demarrage");
 
+    /** Types attendus : un réglage inconnu ou d'un autre type est ignoré (il ferait planter Orba à chaque ouverture). */
+    private static final List<String> TEXTES = Arrays.asList("langue", "favoris", "ordre", "appli_demarrage");
+    private static final List<String> OUI_NON = Arrays.asList("init", "halo_cyan", "service_vu", "protection_oled", "vagues_orba");
+
+    /** Valeurs permises d'un réglage entier, ou null s'il est inconnu. */
+    private static int[] bornes(String k) {
+        switch (k) {
+            case "theme": case "fond": case "heure": return new int[]{0, 2};
+            case "colonnes": return new int[]{4, 7};
+            case "veille_minutes": return new int[]{0, 30};
+            case Nuit.PREF: return new int[]{0, 23};
+            default: return null;
+        }
+    }
+
+    private static boolean valable(String k, Object v) {
+        if (v instanceof String) return TEXTES.contains(k);
+        if (v instanceof Boolean) return OUI_NON.contains(k);
+        if (v instanceof ArrayList) return "masquees".equals(k);
+        int[] b = bornes(k);
+        return v instanceof Integer && b != null && (Integer) v >= b[0] && (Integer) v <= b[1];
+    }
+
     /** L'autre Orba installée sur la télé, ou null. */
     static String autre(Context c) {
         for (String p : PAQUETS) {
@@ -74,16 +97,18 @@ final class Reprise {
     /** Remplace les réglages par ceux reçus ; renvoie le nombre de réglages repris. */
     static int importer(Context c, Bundle b) {
         if (b == null) return 0;
-        SharedPreferences.Editor ed = c.getSharedPreferences("accueil", Context.MODE_PRIVATE).edit();
+        SharedPreferences prefs = c.getSharedPreferences("accueil", Context.MODE_PRIVATE);
+        SharedPreferences.Editor ed = prefs.edit();
+        // Un réglage absent de la source y avait sa valeur d'origine : il la reprend aussi ici
+        for (String k : prefs.getAll().keySet()) if (!PROPRES.contains(k) && !"init".equals(k)) ed.remove(k);
         int n = 0;
         for (String k : b.keySet()) {
             if (PROPRES.contains(k)) continue;
             Object v = b.get(k);
+            if (!valable(k, v)) continue;
             if (v instanceof String) ed.putString(k, (String) v);
             else if (v instanceof Integer) ed.putInt(k, (Integer) v);
             else if (v instanceof Boolean) ed.putBoolean(k, (Boolean) v);
-            else if (v instanceof Long) ed.putLong(k, (Long) v);
-            else if (v instanceof Float) ed.putFloat(k, (Float) v);
             else if (v instanceof ArrayList) {
                 HashSet<String> s = new HashSet<>();
                 for (Object o : (ArrayList<?>) v) s.add(String.valueOf(o));
@@ -91,7 +116,7 @@ final class Reprise {
             } else continue;
             n++;
         }
-        ed.commit();   // écrit tout de suite : l'écran est reconstruit juste après
+        if (n > 0) ed.commit();   // écrit tout de suite : l'écran est reconstruit juste après
         return n;
     }
 }

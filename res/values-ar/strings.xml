@@ -33,6 +33,7 @@
     <string name="langue_auto">تلقائية</string>
     <string name="tuiles_par_ligne">عدد المربعات في الصف</string>
     <string name="fond">الخلفية</string>
+    <string name="fond_officiel">أشرطة Orba</string>
     <string name="fond_anime">أمواج متحركة</string>
     <string name="fond_fixe">أمواج ثابتة</string>
     <string name="fond_noir">أسود خالص (OLED)</string>
@@ -105,4 +106,24 @@
     <string name="alerte_service_reactiver">إعادة التفعيل</string>
     <string name="alerte_service_plus_tard">لاحقًا</string>
     <string name="alerte_service_jamais">عدم السؤال مجددًا</string>
+
+    <!-- 3.15 -->
+    <string name="protection_oled">وضع حماية OLED</string>
+    <string name="nuit">الوضع الليلي</string>
+    <string name="nuit_non">معطّل</string>
+    <string name="nuit_plage">من %1$s إلى %2$s</string>
+    <string name="sauvegarde_menu">حفظ الإعدادات أو استعادتها…</string>
+    <string name="sauvegarde_titre">نسخة احتياطية من الإعدادات</string>
+    <string name="sauvegarde_texte">يحفظ Orba المفضلة وترتيب التطبيقات والتطبيقات المخفية والإعدادات في الملف «orba-reglages.json» داخل مجلد التنزيلات › Orba. لا يخرج أي شيء من التلفاز.\n\nبعد إلغاء تثبيت Orba، افتح هذا الملف بمدير ملفات (مثل OrbaFiles) واختر Orba. احتفظ بنسخة منه على مفتاح USB قبل إعادة ضبط التلفاز.</string>
+    <string name="sauvegarde_creer">حفظ الآن</string>
+    <string name="sauvegarde_restaurer">استعادة النسخة</string>
+    <string name="msg_sauvegarde_ok">تم حفظ الإعدادات في التنزيلات › Orba</string>
+    <string name="msg_sauvegarde_echec">تعذّر حفظ النسخة الاحتياطية</string>
+    <string name="msg_sauvegarde_absente">لا يرى Orba أي نسخة احتياطية. إذا كان الملف موجودًا، فافتحه بمدير ملفات.</string>
+    <string name="restaurer_ouvrir">استعادة في Orba</string>
+    <string name="restaurer_titre">استعادة هذه النسخة؟</string>
+    <string name="restaurer_texte">سيتم استبدال المفضلة والترتيب والتطبيقات المخفية والإعدادات الحالية بما في النسخة الاحتياطية.</string>
+    <string name="restaurer_oui">استعادة</string>
+    <string name="restaurer_non">إلغاء</string>
+    <string name="msg_fichier_invalide">هذا الملف ليس نسخة احتياطية من Orba</string>
 </resources>

@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="fr.maison.accueil"
     android:installLocation="internalOnly"
-    android:versionCode="30"
-    android:versionName="3.14.3">
+    android:versionCode="31"
+    android:versionName="3.15">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -85,6 +85,26 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Sauvegarde des réglages ouverte depuis un gestionnaire de fichiers : confirmation demandée sur l'accueil -->
+        <activity
+            android:name=".RestaurerActivity"
+            android:label="@string/restaurer_ouvrir"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".VeilleActivity"

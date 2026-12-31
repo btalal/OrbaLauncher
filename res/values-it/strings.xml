@@ -33,6 +33,7 @@
     <string name="langue_auto">Automatica</string>
     <string name="tuiles_par_ligne">Riquadri per riga</string>
     <string name="fond">Sfondo</string>
+    <string name="fond_officiel">Nastri Orba</string>
     <string name="fond_anime">Onde animate</string>
     <string name="fond_fixe">Onde fisse</string>
     <string name="fond_noir">Nero puro (OLED)</string>
@@ -102,4 +103,24 @@
     <string name="alerte_service_reactiver">Riattiva</string>
     <string name="alerte_service_plus_tard">Più tardi</string>
     <string name="alerte_service_jamais">Non chiedere più</string>
+
+    <!-- 3.15 -->
+    <string name="protection_oled">Risparmio OLED</string>
+    <string name="nuit">Modalità notte</string>
+    <string name="nuit_non">disattivata</string>
+    <string name="nuit_plage">dalle %1$s alle %2$s</string>
+    <string name="sauvegarde_menu">Salva o ripristina le impostazioni…</string>
+    <string name="sauvegarde_titre">Backup delle impostazioni</string>
+    <string name="sauvegarde_texte">Orba salva i preferiti, l\'ordine dei riquadri, le app nascoste e le impostazioni nel file «orba-reglages.json» della cartella Download › Orba. Nulla esce dalla TV.\n\nDopo aver disinstallato Orba, apri questo file con un gestore di file (per esempio OrbaFiles) e scegli Orba. Conservane una copia su una chiavetta USB prima di ripristinare la TV.</string>
+    <string name="sauvegarde_creer">Salva adesso</string>
+    <string name="sauvegarde_restaurer">Ripristina il backup</string>
+    <string name="msg_sauvegarde_ok">Impostazioni salvate in Download › Orba</string>
+    <string name="msg_sauvegarde_echec">Impossibile salvare il backup</string>
+    <string name="msg_sauvegarde_absente">Orba non vede alcun backup. Se il file esiste, aprilo con un gestore di file.</string>
+    <string name="restaurer_ouvrir">Ripristina in Orba</string>
+    <string name="restaurer_titre">Ripristinare questo backup?</string>
+    <string name="restaurer_texte">I preferiti, l\'ordine, le app nascoste e le impostazioni attuali saranno sostituiti da quelli del backup.</string>
+    <string name="restaurer_oui">Ripristina</string>
+    <string name="restaurer_non">Annulla</string>
+    <string name="msg_fichier_invalide">Questo file non è un backup di Orba</string>
 </resources>

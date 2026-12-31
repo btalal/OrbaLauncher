@@ -6,6 +6,21 @@ your tiles and settings are kept.
 
 ## [Unreleased]
 
+## [3.15] - 2026-12-31
+### Fixed
+- Home key service: Google TV's quick settings panel stays open. Orba mistook it for the Google home screen and closed
+  it ([#1](https://github.com/btalal/OrbaLauncher/issues/1), thanks to shajz for the report and the fix).
+- "Orba" theme: the **background** setting works again. Since 3.14, animated and still waves both showed the official
+  ribbons; they are now separate choices (Orba ribbons by default), and the screensaver follows.
+- Bringing over settings now resets those the source had left at their default, and ignores unknown or invalid ones.
+### Added
+- **Settings backup** (Orba settings, Android 10+): favourites, tile order, hidden apps and settings are saved to
+  `Downloads/Orba/orba-reglages.json`, with no permission. After uninstalling Orba, open the file from a file manager.
+- **Remote digits 1 to 4** open the favourite in that position, while Orba is on screen.
+- **Night mode** (off by default): dimmer, warmer picture from 20:00, 21:00, 22:00 or 23:00 until 7:00.
+- **OLED protection** (on by default): after 3 minutes without a key press the home screen dims and the grid shifts by a
+  few pixels every minute.
+
 ## [3.14.3] - 2026-12-29
 ### Fixed
 - App icon no longer sits on a white plate on Android 8+ and Google TV (adaptive icon: the Orba ring on midnight blue).

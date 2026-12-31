@@ -32,12 +32,14 @@ final class Veille {
     static FrameLayout creer(Context c) {
         // Le thème choisi dans les réglages (la veille peut démarrer dans un processus neuf ou comme économiseur Android)
         Views.theme = Math.max(0, Math.min(2, c.getSharedPreferences("accueil", Context.MODE_PRIVATE).getInt("theme", Views.ORBA)));
-        FrameLayout racine = new FrameLayout(c);
+        Nuit.actualiser(c);
+        FrameLayout racine = new Nuit.Cadre(c);
         racine.setBackgroundColor(Views.fond());
         racine.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);   // positions calculées depuis la gauche, aussi en arabe
         MainActivity.OndesView ondes = new MainActivity.OndesView(c);
         ondes.setAttenuation(0.45f);                  // vagues plus discrètes la nuit
-        if (Views.oled()) ondes.setMode(2);           // thème OLED : noir profond, sans vagues
+        android.content.SharedPreferences p = c.getSharedPreferences("accueil", Context.MODE_PRIVATE);
+        ondes.setFond(Views.orba() ? p.getInt("fond", 0) : 0, p.getBoolean("vagues_orba", false));   // thème Orba : le fond de l'accueil
         racine.addView(ondes, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         racine.addView(new Horloge(c), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         racine.setTag(ondes);
@@ -77,6 +79,7 @@ final class Veille {
         private final Runnable minute = new Runnable() {
             @Override public void run() {
                 texte.invalidate();
+                if (Nuit.actualiser(getContext()) && getParent() instanceof View) ((View) getParent()).invalidate();
                 long now = System.currentTimeMillis();
                 postDelayed(this, 60_000 - now % 60_000 + 50);
             }

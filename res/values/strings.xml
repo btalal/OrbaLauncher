@@ -35,6 +35,7 @@
     <string name="langue_auto">Automatic</string>
     <string name="tuiles_par_ligne">Tiles per row</string>
     <string name="fond">Background</string>
+    <string name="fond_officiel">Orba ribbons</string>
     <string name="fond_anime">Animated waves</string>
     <string name="fond_fixe">Still waves</string>
     <string name="fond_noir">Pure black (OLED)</string>
@@ -103,4 +104,24 @@
     <string name="alerte_service_reactiver">Turn it back on</string>
     <string name="alerte_service_plus_tard">Later</string>
     <string name="alerte_service_jamais">Don\'t ask again</string>
+
+    <!-- 3.15 -->
+    <string name="protection_oled">OLED protection</string>
+    <string name="nuit">Night mode</string>
+    <string name="nuit_non">off</string>
+    <string name="nuit_plage">from %1$s to %2$s</string>
+    <string name="sauvegarde_menu">Back up or restore settings…</string>
+    <string name="sauvegarde_titre">Settings backup</string>
+    <string name="sauvegarde_texte">Orba saves your favourites, tile order, hidden apps and settings to the file “orba-reglages.json” in Downloads › Orba. Nothing leaves the TV.\n\nAfter uninstalling Orba, open this file with a file manager (OrbaFiles, for example) and choose Orba. Keep a copy on a USB stick before resetting the TV.</string>
+    <string name="sauvegarde_creer">Back up now</string>
+    <string name="sauvegarde_restaurer">Restore the backup</string>
+    <string name="msg_sauvegarde_ok">Settings saved to Downloads › Orba</string>
+    <string name="msg_sauvegarde_echec">The backup could not be saved</string>
+    <string name="msg_sauvegarde_absente">Orba cannot see any backup. If the file exists, open it with a file manager.</string>
+    <string name="restaurer_ouvrir">Restore in Orba</string>
+    <string name="restaurer_titre">Restore this backup?</string>
+    <string name="restaurer_texte">Your current favourites, tile order, hidden apps and settings will be replaced by those in the backup.</string>
+    <string name="restaurer_oui">Restore</string>
+    <string name="restaurer_non">Cancel</string>
+    <string name="msg_fichier_invalide">This file is not an Orba backup</string>
 </resources>

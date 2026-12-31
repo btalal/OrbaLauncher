@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
     // Réglages Orba (modifiables sur la télé : appui long sur la roue dentée)
     private int colonnes = COLONNES_DEFAUT;   // 4 à 7 tuiles par ligne
     private int fondMode = 0;                 // 0 vagues animées, 1 vagues fixes, 2 noir pur
+    private boolean vaguesOrba = false;       // thème Orba : vagues au lieu du fond officiel à rubans
     private boolean haloCyan = false;         // halo : couleur de l'appli (false) ou cyan Orba (true)
     private static boolean rouvrirReglages = false;   // après un changement de thème, l'activité est recréée puis rouvre les réglages
     private int veilleMinutes = 10;           // 0 = écran de veille Orba désactivé
@@ -95,8 +96,47 @@ public class MainActivity extends Activity {
     };
 
     private void relancerVeille() {
+        reposer(false);
         handler.removeCallbacks(lancerVeille);
         if (veilleMinutes > 0) handler.postDelayed(lancerVeille, veilleMinutes * 60_000L);
+    }
+
+    // Protection OLED : sans touche pendant 3 min, l'accueil s'assombrit et la grille se décale chaque minute.
+    private static final long REPOS_MS = 3 * 60_000L;
+    private boolean protectionOled = true, enRepos = false;
+    private Nuit.Cadre racine;
+    private ValueAnimator animRepos;
+    private final Runnable lancerRepos = new Runnable() {
+        @Override public void run() { reposer(true); }
+    };
+
+    /** Entre au repos (true), ou en sort tout de suite et relance le délai (false). */
+    private void reposer(boolean oui) {
+        handler.removeCallbacks(lancerRepos);
+        if (!oui && protectionOled) handler.postDelayed(lancerRepos, REPOS_MS);
+        if (oui == enRepos || racine == null) return;
+        enRepos = oui;
+        if (animRepos != null) animRepos.cancel();
+        animRepos = ValueAnimator.ofFloat(racine.getRepos(), oui ? 0.55f : 0f);
+        animRepos.setDuration(oui ? 2500 : 200);
+        animRepos.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(ValueAnimator va) { racine.setRepos((Float) va.getAnimatedValue()); }
+        });
+        animRepos.start();
+        decalerGrille();
+    }
+
+    /** Au repos, la grille glisse de quelques points, à une place différente chaque minute ; sinon elle est à sa place. */
+    private void decalerGrille() {
+        if (defilement == null) return;
+        defilement.animate().translationX(enRepos ? dp((shift % 4) * 4 - 6) : 0)
+                .translationY(enRepos ? dp((shift / 4) * 6 - 3) : 0).setDuration(enRepos ? 2500 : 200).start();
+    }
+
+    /** Une fenêtre s'est refermée (menu, message) : Orba est de nouveau utilisée. */
+    @Override public void onWindowFocusChanged(boolean gain) {
+        super.onWindowFocusChanged(gain);
+        if (gain) relancerVeille();
     }
 
     // Palette Orba
@@ -161,6 +201,8 @@ public class MainActivity extends Activity {
             shift = (shift + 1) % 8;
             header.setTranslationX(dp((shift % 4) * 2 - 3));
             header.setTranslationY(dp((shift / 4) * 2 - 1));
+            if (enRepos) decalerGrille();
+            if (Nuit.actualiser(MainActivity.this)) racine.invalidate();   // début ou fin du mode nuit
             handler.postDelayed(this, 60_000);
         }
     };
@@ -220,8 +262,11 @@ public class MainActivity extends Activity {
         }
         colonnes = prefs.getInt("colonnes", COLONNES_DEFAUT);
         fondMode = prefs.getInt("fond", 0);
+        vaguesOrba = prefs.getBoolean("vagues_orba", false);
         haloCyan = prefs.getBoolean("halo_cyan", false);
         veilleMinutes = prefs.getInt("veille_minutes", 10);
+        protectionOled = prefs.getBoolean("protection_oled", true);
+        Nuit.actualiser(this);
 
         plus = new App();
         plus.pkg = PLUS;
@@ -229,12 +274,13 @@ public class MainActivity extends Activity {
         plus.fond = TUILE;
         plus.halo = CYAN;
 
-        FrameLayout root = new FrameLayout(this);
+        Nuit.Cadre root = new Nuit.Cadre(this);
+        racine = root;
         root.setBackgroundColor(Views.fond());
         root.setLayoutDirection(Langue.sens(this));   // arabe : droite à gauche (marges toujours en début/fin, jamais gauche/droite)
 
         ondes = new OndesView(this);
-        ondes.setMode(Views.oled() ? 2 : fondMode);   // thème OLED : fond noir profond, sans vagues
+        ondes.setFond(fondMode, vaguesOrba);
         root.addView(ondes, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -541,6 +587,7 @@ public class MainActivity extends Activity {
         suivreReseau(true);
         relancerVeille();
         surveillerService();
+        proposerRestauration();
     }
 
     /** Une seule alerte par lancement d'Orba (le processus) : jamais d'insistance. */
@@ -589,6 +636,7 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(mover);
         suivreReseau(false);
         handler.removeCallbacks(lancerVeille);
+        handler.removeCallbacks(lancerRepos);
     }
 
     @Override protected void onDestroy() {
@@ -928,7 +976,7 @@ public class MainActivity extends Activity {
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         final int hauteurMax = Math.round(getResources().getDisplayMetrics().heightPixels * 0.86f);
-        FrameLayout cadre = new FrameLayout(this) {
+        FrameLayout cadre = new Nuit.Cadre(this) {
             @Override protected void onMeasure(int ws, int hs) {
                 super.onMeasure(ws, MeasureSpec.makeMeasureSpec(hauteurMax, MeasureSpec.AT_MOST));
             }
@@ -951,9 +999,21 @@ public class MainActivity extends Activity {
         return minutes == 0 ? getString(R.string.veille_non) : getResources().getQuantityString(R.plurals.veille_apres, minutes, minutes);
     }
 
+    private String texteNuit(int debut) {
+        return debut == 0 ? getString(R.string.nuit_non)
+                : getString(R.string.nuit_plage, Nuit.heure(this, debut), Nuit.heure(this, Nuit.FIN));
+    }
+
     /** Réglages Orba (appui long sur la roue dentée). Chaque choix est appliqué tout de suite. */
     private void montrerReglages() {
-        final String[] fonds = {getString(R.string.fond_anime), getString(R.string.fond_fixe), getString(R.string.fond_noir)};
+        // Le thème Orba a un choix de plus, en tête : le fond officiel à rubans. d = décalage des vagues dans la liste.
+        final int d = Views.orba() ? 1 : 0;
+        final String[] fonds = new String[3 + d];
+        if (d == 1) fonds[0] = getString(R.string.fond_officiel);
+        fonds[d] = getString(R.string.fond_anime);
+        fonds[d + 1] = getString(R.string.fond_fixe);
+        fonds[d + 2] = getString(R.string.fond_noir);
+        final int fondActuel = d == 1 && !vaguesOrba && fondMode != 2 ? 0 : fondMode + d;
         final String[] themes = {"Orba", "Glossy", "OLED"};
         final String langue = Langue.choisie(this);
         final String[] langues = Langue.NOMS.clone();
@@ -970,13 +1030,16 @@ public class MainActivity extends Activity {
         options.add(paire(R.string.langue, langues[langueActuelle])); codes.add(1);
         options.add(paire(R.string.heure, heures[Langue.modeHeure(this)])); codes.add(10);
         options.add(paire(R.string.tuiles_par_ligne, String.format(Locale.getDefault(), "%d", colonnes))); codes.add(2);
-        options.add(paire(R.string.fond, fonds[fondMode])); codes.add(3);
+        options.add(paire(R.string.fond, fonds[fondActuel])); codes.add(3);
         options.add(paire(R.string.halo, getString(haloCyan ? R.string.halo_orba : R.string.halo_appli))); codes.add(4);
         options.add(paire(R.string.veille, texteVeille(veilleMinutes))); codes.add(5);
         options.add(getString(R.string.veille_voir)); codes.add(6);
+        options.add(paire(R.string.protection_oled, getString(protectionOled ? R.string.etat_active : R.string.etat_inactive))); codes.add(13);
+        options.add(paire(R.string.nuit, texteNuit(Nuit.debut(this)))); codes.add(14);
         options.add(paire(R.string.au_demarrage, nomAppliDemarrage())); codes.add(7);
         options.add(paire(R.string.accueil_reglage, getString(serviceActif() ? R.string.etat_active : R.string.etat_inactive))); codes.add(11);
         options.add(getString(R.string.applis_masquees)); codes.add(8);
+        if (Sauvegarde.possible()) { options.add(getString(R.string.sauvegarde_menu)); codes.add(15); }
         if (autre != null) { options.add(getString(R.string.reprise_menu)); codes.add(12); }
         options.add(getString(R.string.parametres_tele)); codes.add(9);
         choisir(getString(R.string.reglages_orba), options.toArray(new String[0]), new Choix() {
@@ -990,6 +1053,23 @@ public class MainActivity extends Activity {
                         } }, Langue.modeHeure(MainActivity.this)); break;
                     case 11: expliquerToucheAccueil(false); break;
                     case 12: demanderReglages(autre); break;
+                    case 13:
+                        protectionOled = !protectionOled;
+                        prefs.edit().putBoolean("protection_oled", protectionOled).apply();
+                        relancerVeille(); montrerReglages(); break;
+                    case 14:
+                        final String[] plages = new String[Nuit.DEBUTS.length];
+                        int actuelle = 0;
+                        for (int k = 0; k < plages.length; k++) {
+                            plages[k] = Langue.cap(texteNuit(Nuit.DEBUTS[k]));
+                            if (Nuit.DEBUTS[k] == Nuit.debut(MainActivity.this)) actuelle = k;
+                        }
+                        choisirValeur(getString(R.string.nuit), plages, new Choix() {
+                        @Override public void choisi(int k) {
+                            prefs.edit().putInt(Nuit.PREF, Nuit.DEBUTS[k]).apply();
+                            Nuit.actualiser(MainActivity.this); racine.invalidate(); montrerReglages();
+                        } }, actuelle); break;
+                    case 15: montrerSauvegarde(); break;
                     case 0: choisirValeur(getString(R.string.theme), new String[]{getString(R.string.theme_orba),
                             getString(R.string.theme_glossy), getString(R.string.theme_oled)}, new Choix() {
                         @Override public void choisi(int k) {
@@ -1012,8 +1092,10 @@ public class MainActivity extends Activity {
                         } }); break;
                     case 3: choisirValeur(getString(R.string.fond), fonds, new Choix() {
                         @Override public void choisi(int k) {
-                            fondMode = k; prefs.edit().putInt("fond", k).apply();
-                            ondes.setMode(Views.oled() ? 2 : k); montrerReglages();
+                            fondMode = Math.max(0, k - d);
+                            if (d == 1) vaguesOrba = k == 1 || k == 2;
+                            prefs.edit().putInt("fond", fondMode).putBoolean("vagues_orba", vaguesOrba).apply();
+                            ondes.setFond(fondMode, vaguesOrba); montrerReglages();
                         } }); break;
                     case 4: choisirValeur(getString(R.string.halo), new String[]{Langue.cap(getString(R.string.halo_appli)),
                             Langue.cap(getString(R.string.halo_orba))}, new Choix() {
@@ -1108,6 +1190,45 @@ public class MainActivity extends Activity {
         // Langue, thème, favoris et ordre repris : l'assistant passe directement à la touche Accueil.
         if (etapeAssistant() >= 0) prefs.edit().putInt("assistant", 4).commit();
         recreate();
+    }
+
+    // ------------------------------------------------------------------ sauvegarde des réglages
+
+    private void montrerSauvegarde() {
+        fenetre(getString(R.string.sauvegarde_titre), getText(R.string.sauvegarde_texte),
+                new String[]{getString(R.string.sauvegarde_creer), getString(R.string.sauvegarde_restaurer)}, new Choix() {
+                    @Override public void choisi(int k) {
+                        if (k == 0) {
+                            boolean ok = Sauvegarde.ecrire(MainActivity.this);
+                            Toast.makeText(MainActivity.this, ok ? R.string.msg_sauvegarde_ok : R.string.msg_sauvegarde_echec, Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        RestaurerActivity.enAttente = Sauvegarde.lire(MainActivity.this);
+                        if (RestaurerActivity.enAttente == null)
+                            Toast.makeText(MainActivity.this, R.string.msg_sauvegarde_absente, Toast.LENGTH_LONG).show();
+                        else proposerRestauration();
+                    }
+                }, 0);
+    }
+
+    /** Sauvegarde lue (menu, ou fichier ouvert depuis un gestionnaire de fichiers) : toujours confirmée avant de remplacer. */
+    private void proposerRestauration() {
+        final Bundle b = RestaurerActivity.enAttente;
+        if (b == null) return;
+        RestaurerActivity.enAttente = null;
+        fenetre(getString(R.string.restaurer_titre), getText(R.string.restaurer_texte),
+                new String[]{getString(R.string.restaurer_oui), getString(R.string.restaurer_non)}, new Choix() {
+                    @Override public void choisi(int k) {
+                        if (k != 0) return;
+                        if (Reprise.importer(MainActivity.this, b) == 0) {
+                            Toast.makeText(MainActivity.this, R.string.msg_fichier_invalide, Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        Toast.makeText(MainActivity.this, R.string.msg_reprise_ok, Toast.LENGTH_LONG).show();
+                        if (etapeAssistant() >= 0) prefs.edit().putInt("assistant", 4).commit();   // reste la touche Accueil
+                        recreate();
+                    }
+                }, 0);
     }
 
     // ------------------------------------------------------------------ assistant de premier lancement
@@ -1338,6 +1459,8 @@ public class MainActivity extends Activity {
         }
     }
 
+    private int rangAppuye = -1;   // favori dont le chiffre est enfoncé
+
     /** Pendant un déplacement, les flèches font glisser la tuile dans la grille. */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
@@ -1346,6 +1469,18 @@ public class MainActivity extends Activity {
         // Touche physique Sources / Input de la télécommande : ouvre directement le panneau Sources
         if (kc == KeyEvent.KEYCODE_TV_INPUT || kc == KeyEvent.KEYCODE_TV_ANTENNA_CABLE) {
             if (e.getAction() == KeyEvent.ACTION_UP) ouvrirSources();
+            return true;
+        }
+        // Chiffres 1 à 4 de la télécommande : ouvrent le favori de ce rang (de gauche à droite, ou de droite à gauche en arabe)
+        int rang = kc >= KeyEvent.KEYCODE_1 && kc <= KeyEvent.KEYCODE_4 ? kc - KeyEvent.KEYCODE_1
+                : kc >= KeyEvent.KEYCODE_NUMPAD_1 && kc <= KeyEvent.KEYCODE_NUMPAD_4 ? kc - KeyEvent.KEYCODE_NUMPAD_1 : -1;
+        if (rang >= 0 && enDeplacement == null) {
+            // Au relâchement d'un appui commencé ici : la fin d'une touche tapée dans une autre appli n'ouvre rien
+            if (e.getAction() == KeyEvent.ACTION_DOWN) rangAppuye = rang;
+            else if (e.getAction() == KeyEvent.ACTION_UP && rangAppuye == rang) {
+                rangAppuye = -1;
+                if (rang < favoris.size()) launch(favoris.get(rang));
+            }
             return true;
         }
         // Roue dentée : OK court = paramètres de la télé, OK maintenu 0,6 s = Réglages Orba.
@@ -2028,7 +2163,18 @@ public class MainActivity extends Activity {
         private final RectF dst = new RectF();
         private float attenuation = 1f;     // < 1 : vagues plus discrètes (écran de veille)
 
-        void setMode(int m) { mode = m; invalidate(); if (running && (m != 0 || Views.orba())) removeCallbacks(tick); else if (running) post(tick); }
+        private boolean officiel = Views.orba();   // fond officiel à rubans (image fixe) au lieu des vagues
+
+        /** Fond choisi dans les réglages. Thème OLED : toujours noir profond ; thème Orba : rubans, sauf si les vagues sont choisies. */
+        void setFond(int m, boolean vaguesOrba) {
+            mode = Views.oled() ? 2 : m;
+            officiel = Views.orba() && mode != 2 && !vaguesOrba;
+            if (!officiel) image = null;
+            if (getWidth() > 0) preparer(getWidth(), getHeight());
+            removeCallbacks(tick);
+            invalidate();
+            if (running) post(tick);
+        }
         void setAttenuation(float a) { attenuation = a; }
 
         // base (hauteur), amplitude, fréquence, vitesse, phase, opacité de chaque vague
@@ -2041,7 +2187,7 @@ public class MainActivity extends Activity {
         private final Runnable tick = new Runnable() {
             @Override public void run() {
                 invalidate();
-                if (running && mode == 0 && !Views.orba()) postDelayed(this, 40);   // ~25 images/s ; le fond officiel est fixe
+                if (running && mode == 0 && !officiel) postDelayed(this, 40);   // ~25 images/s ; le fond officiel est fixe
             }
         };
 
@@ -2060,8 +2206,10 @@ public class MainActivity extends Activity {
         void start() { if (!running) { running = true; post(tick); } }
         void stop()  { running = false; removeCallbacks(tick); }
 
-        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-            if (Views.orba()) {
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { preparer(w, h); }
+
+        private void preparer(int w, int h) {
+            if (officiel) {
                 if (image == null) image = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.orba_bg);
                 if (image != null) {             // recadrage « Crop » centré, sans déformation
                     float k = Math.max(w / (float) image.getWidth(), h / (float) image.getHeight());
@@ -2086,7 +2234,7 @@ public class MainActivity extends Activity {
             float t = mode == 0 ? (SystemClock.uptimeMillis() - t0) / 1000f : 0f;
             float W = getWidth(), H = getHeight();
             if (mode == 2) { c.drawColor(Views.oled() ? Views.OLED_FOND : Color.BLACK); return; }   // noir pur : pixels OLED éteints
-            if (Views.orba()) {
+            if (officiel) {
                 c.drawColor(Views.BG0);
                 if (image != null) c.drawBitmap(image, src, dst, pImage);
                 c.drawRect(0, 0, W, H, pVoile);

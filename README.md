@@ -26,6 +26,15 @@ Orba replaces the busy Google TV and Android TV home screen with a calm, readabl
   <img src="docs/demo.gif" alt="Demo: changing the theme, browsing Orba and opening a tile menu" width="800">
 </p>
 
+## New in version 3.15
+
+- **Google TV quick settings**: Orba no longer closes them when the "Home key" service is on.
+- **Settings backup** (Android 10+): favourites, order, hidden apps and settings in
+  `Downloads/Orba/orba-reglages.json`. After uninstalling, open that file with a file manager.
+- **Digits 1 to 4** on the remote open the matching favourite while Orba is on screen.
+- **Night mode**: a dimmer, warmer picture from the hour you pick until 7:00 (off by default).
+- **OLED protection**: after 3 minutes without a key press, the home screen dims and the grid shifts every minute.
+
 ## New in version 3.14
 
 - **The "Orba" theme is now the official Orba look**, the same as OrbaTV: ribbon background, borderless glass tiles,
@@ -123,7 +132,7 @@ long-press OK on any tile → *Orba settings…*. Every choice applies immediate
 | Theme | Orba · Glossy · OLED |
 | Language | Automatic · Français · English · Español · Italiano · العربية |
 | Tiles per row | 4, 5, 6 or 7 |
-| Background | Animated waves · Still waves · Pure black (OLED) |
+| Background | Orba ribbons (Orba theme) · Animated waves · Still waves · Pure black (OLED) |
 | Selection glow | App colour · Orba cyan |
 | Screensaver | Off · after 5, 10, 20 or 30 min |
 | Preview screensaver | Instant preview |
